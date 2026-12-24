@@ -1,0 +1,367 @@
+// The elections, the dirty tricks and the investigation. Nothing here touches the page.
+// A game is fully described by its country, level, seed and list of moves, so it can be sent as a link.
+
+const RULES = {
+  weeks: 7, moves: 2, limit: 100, income: 9,
+  noise: 0.018,          // how far a district can swing on the day
+  mood: 0.007,           // how far the whole country can swing, where the total decides
+  polls: 0.012,          // ordinary error in a published poll
+  jump: 2.4, slack: 2.5, // doubt per point a result beats its poll, after the ordinary error
+  crowd: 1.2, calm: 3.5, // doubt per point turnout is off, after what is normal
+  story: 8, nose: 24,    // doubt per story, and how much evidence makes one certain
+  tvs: 2, fakes: 4, redraws: 3, lastredraw: 4, smears: 2, firstjudge: 4,
+  stuffs: 3, vans: 2,    // tricks on the night
+  dilemma: 0.8           // chance of a dilemma at the start of a week
+};
+
+// lind is what the rival gains in each place she visits
+const LEVELS = {
+  easy: { money: 60, lind: 0.008 },
+  normal: { money: 45, lind: 0.013 },
+  hard: { money: 40, lind: 0.017 }
+};
+
+const BASIC = ["rally", "buy", "scare", "redraw", "hush", "tv", "poll", "stuff"];
+
+// law: how votes turn into a winner. need: what it takes. start: where Grist begins, in the same unit
+const COUNTRIES = {
+  brovenia: { name: "Brovenia", law: "districts", need: 7, start: [3, 4], lean: 0, tricks: BASIC },
+  pellaria: { name: "Pellaria", law: "total", need: 50, start: [45.6, 46.7], lean: 0.02, cheap: { tv: 1.2 }, tricks: [...BASIC, "smear", "van"] },
+  voltania: { name: "Voltania", law: "points", need: 13, start: [5, 7], lean: 0, tricks: [...BASIC, "smear"] },
+  scholia: { name: "Scholia", law: "graduates", need: 50, start: [45.2, 46.4], lean: 0.045, weight: 3, cheap: { buy: 0.6 }, tricks: [...BASIC, "smear", "van", "judge"] },
+  obligia: { name: "Obligia", law: "districts", need: 7, start: [3, 4], lean: 0, turnout: 0.93, tricks: [...BASIC, "smear", "judge"] }
+};
+const POINTS = { city: 3, town: 2, farm: 1 };
+const GRADUATES = { city: 0.42, town: 0.22, farm: 0.1 };
+
+// cost can depend on the kind of district. trail is the evidence left behind
+const same = c => ({ city: c, town: c, farm: c });
+const TRICKS = {
+  rally:  { code: "r", where: "district", cost: same(5), gain: 0.014 },
+  buy:    { code: "b", where: "district", cost: { city: 12, town: 9, farm: 7 }, gain: 0.055, trail: 7 },
+  scare:  { code: "s", where: "district", cost: { city: 8, town: 6, farm: 5 }, gain: 0.17, trail: 5 },
+  redraw: { code: "d", where: "district", cost: same(8), gain: 0.05, trail: 6, worse: 6 },
+  hush:   { code: "h", where: "district", cost: same(5), keeps: 0.35 },   // once a week, and does not use up a move
+  tv:     { code: "t", where: "country", cost: same(24), gain: 0.018, trail: 10, worse: 11 },
+  poll:   { code: "p", where: "country", cost: same(6), gain: 0.03, trail: 2 },
+  smear:  { code: "m", where: "country", cost: same(12), gain: 0.003, trail: 6, worse: 8, weeks: 2 },  // Lind stays home and loses some shine
+  judge:  { code: "j", where: "country", cost: same(8), gain: 12 },             // the investigators need more proof
+  stuff:  { code: "x", where: "night", cost: same(9), gain: 0.055, trail: 6 },
+  van:    { code: "v", where: "night", cost: same(7), gain: 0.5, trail: 7 }    // a share of the ballots goes missing
+};
+
+// every dilemma has two answers. support is for the whole country or for one kind of district
+const DILEMMAS = {
+  cow:      [{ money: -6 }, { farm: -0.015, city: 0.006 }],
+  donor:    [{ money: 14, papers: 8 }, { support: 0.004 }],
+  aide:     [{ money: -9 }, { papers: 7 }],
+  debate:   [{ support: -0.01 }, { money: -5, papers: 3 }],
+  boat:     [{ money: -7, nell: "home" }, {}],
+  buses:    [{ money: -7, city: 0.02 }, { city: -0.008, farm: 0.006 }],
+  storm:    [{ money: -6, farm: 0.02 }, { farm: -0.01 }],
+  photo:    [{ money: -7 }, { town: -0.014 }],
+  singer:   [{ money: -9, support: 0.011 }, {}],
+  teenager: [{ money: -4, fake: 0.02, papers: 4 }, {}],
+  wedding:  [{ moves: -1, support: 0.007 }, { support: -0.004 }],
+  lost:     [{ moves: 1 }, { money: 7 }]
+};
+
+const PLACES = {
+  city: ["Port Grovel", "Cogtown", "Canal End", "Grand Pigeon", "Lower Drain", "Bankruptcy", "New Oldtown", "Greater Elbow"],
+  town: ["Saint Ham", "Mudgate", "Nettle Bay", "Much Fuss", "Pickle Hill", "Dampford", "Wetsleeve", "Little Hope"],
+  farm: ["Upper Mutton", "Little Fib", "Lost Sock", "Turnip Cross", "Goosebottom", "Three Cows", "Muckle", "Far Enough"]
+};
+
+// ---------- chance, repeatable from a seed ----------
+
+function dice(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  next.normal = sd => sd * Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
+  next.pick = list => list[Math.floor(next() * list.length)];
+  next.shuffle = list => {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  };
+  return next;
+}
+
+const between = (x, a, b) => Math.min(b, Math.max(a, x));
+const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+
+// ---------- votes ----------
+
+// votes in thousands, before any luck on the day. A graduate's vote can count more than once
+function votes(c, p, swing = 0, late = 0) {
+  const w = c.weight || 1, g = c.weight ? GRADUATES[p.kind] : 0;
+  const like = between(p.support + swing, 0.03, 0.97), t = Math.min(0.985, p.turnout + late);
+  // graduates like Grist less than everyone else does
+  const grads = Math.max(0.02, like - 0.1 * (1 - g)), rest = like + 0.1 * g;
+  const keep = 1 - p.lost, stay = 1 - p.scared;
+  const yourGrads = t * g * grads * keep, theirGrads = t * g * (1 - grads) * stay * keep;
+  const yours = (t * ((1 - g) * rest + p.bought) + p.stuffed) * keep;
+  const theirs = Math.max(0, t * ((1 - g) * (1 - rest) - p.bought)) * stay * keep;
+  const you = p.voters * (w * yourGrads + yours), them = p.voters * (w * theirGrads + theirs);
+  return { you, them, share: you / (you + them), turnout: (yourGrads + theirGrads + yours + theirs) / keep };  // lost ballots were still handed in
+}
+
+const CLEAN = { bought: 0, scared: 0, stuffed: 0, lost: 0 };
+const honest = (c, p) => votes(c, { ...p, ...CLEAN }).share;
+const land = s => COUNTRIES[s.country];
+const now = (s, p) => votes(land(s), p);
+
+// how the election stands: districts, points or a share of all votes, depending on the law
+function tally(s, results = s.places.map(p => now(s, p)), only) {
+  const c = land(s), use = only || s.places.map(p => p.id);
+  if (c.law === "districts") return use.filter(i => results[i].share > 0.5).length;
+  if (c.law === "points") return sum(use.filter(i => results[i].share > 0.5), i => POINTS[s.places[i].kind]);
+  const you = sum(use, i => results[i].you), them = sum(use, i => results[i].them);
+  return you + them ? 100 * you / (you + them) : 0;
+}
+const enough = (s, n) => (land(s).law === "total" || land(s).law === "graduates" ? n > 50 : n >= land(s).need);
+
+// ---------- setting up ----------
+
+const near = (a, b) => a !== b && Math.abs((a % 4) - (b % 4)) + Math.abs((a >> 2) - (b >> 2)) === 1;
+
+function newgame(country, level, seed) {
+  const chance = dice(seed), c = COUNTRIES[country];
+  const names = Object.fromEntries(Object.entries(PLACES).map(([k, l]) => [k, chance.shuffle(l.slice())]));
+  const s = {
+    country, level, seed, chance, places: [], week: 1, moves: RULES.moves, money: LEVELS[level].money, limit: RULES.limit,
+    phase: "campaign", fake: 0, polls: 0, tv: 0, redraws: 0, smears: 0, quiet: 0, judges: 0, papers: 0, map: 0, stories: 0,
+    hushed: 0, nell: Math.floor(chance() * 12), stuffs: 0, vans: 0, counted: [], dilemma: null, had: [], borders: [], log: [], trend: []
+  };
+  // Grist always starts behind
+  do {
+    const kinds = chance.shuffle(["city", "city", "city", "city", "town", "town", "town", "town", "farm", "farm", "farm", "farm"]);
+    const used = { city: 0, town: 0, farm: 0 };
+    s.places = kinds.map((kind, id) => {
+      const base = { city: [20, 0.41, 0.6], town: [14, 0.45, 0.66], farm: [9, 0.485, 0.7] }[kind];
+      return {
+        id, kind, name: names[kind][used[kind]++],
+        voters: Math.round(base[0] * (0.85 + 0.3 * chance())),
+        support: base[1] + c.lean + chance.normal(0.04),             // real share who want Grist
+        turnout: (c.turnout || base[2]) + chance.normal(0.015),      // last time's turnout
+        ...CLEAN, witnesses: 0, videos: 0, boxes: 0,                 // evidence, by kind
+        buys: 0, poll: 0, history: []
+      };
+    });
+  } while (!(tally(s) >= c.start[0] && tally(s) <= c.start[1]));
+  publish(s);
+  return s;
+}
+
+// this week's published polls: real support, ordinary error, and whatever has been faked
+function publish(s) {
+  for (const p of s.places) p.poll = honest(land(s), p) + s.chance.normal(RULES.polls) + s.fake;
+  s.trend.push(sum(s.places, p => p.poll * p.voters) / sum(s.places, p => p.voters));
+}
+
+// ---------- doubt ----------
+
+const trail = p => p.witnesses + p.videos + p.boxes;
+
+// how strange one district's result looks, in points of doubt
+function strange(p, r) {
+  return {
+    jump: Math.max(0, (r.share - p.poll) * 100 - RULES.slack) * RULES.jump,
+    crowd: Math.max(0, Math.abs(r.turnout - p.turnout) * 100 - RULES.calm) * RULES.crowd
+  };
+}
+
+function doubt(s, results) {
+  const d = { polls: 0, turnout: 0, witnesses: 0, videos: 0, boxes: 0, papers: s.papers, map: s.map, stories: s.stories * RULES.story };
+  s.places.forEach((p, i) => {
+    const o = strange(p, results ? results[i] : now(s, p));
+    d.polls += o.jump; d.turnout += o.crowd;
+    d.witnesses += p.witnesses; d.videos += p.videos; d.boxes += p.boxes;
+  });
+  d.total = sum(Object.values(d), x => x);
+  return d;
+}
+
+// ---------- tricks ----------
+
+const cost = (s, t, i = 0) => Math.round(TRICKS[t].cost[s.places[i].kind] * (land(s).cheap?.[t] || 1));
+
+// the neighbour that gets the unwanted voters: the one where Grist is weakest
+const dump = (s, p) => s.places.filter(q => near(p.id, q.id)).sort((a, b) => a.support - b.support)[0];
+
+// why a trick can't be used now, or null if it can
+function blocked(s, t, i = 0) {
+  const p = s.places[i], T = TRICKS[t];
+  if (!land(s).tricks.includes(t)) return "country";
+  if (T.where === "night") {
+    if (s.phase !== "night") return "night";
+    if (s.counted.includes(i)) return "counted";
+    if (t === "stuff" && s.stuffs >= RULES.stuffs) return "stuffs";
+    if (t === "van" && s.vans >= RULES.vans) return "vans";
+    return s.money < cost(s, t, i) ? "money" : null;
+  }
+  if (s.phase !== "campaign" || s.dilemma) return "phase";
+  if (t === "tv" && s.tv >= RULES.tvs) return "tvs";
+  if (t === "poll" && s.polls >= RULES.fakes) return "fakes";
+  if (t === "smear" && s.smears >= RULES.smears) return "smears";
+  if (t === "smear" && s.quiet) return "quiet";
+  if (t === "judge" && s.judges) return "judges";
+  if (t === "judge" && s.week < RULES.firstjudge) return "early";
+  if (t === "redraw" && s.week > RULES.lastredraw) return "late";
+  if (t === "redraw" && s.redraws >= RULES.redraws) return "redraws";
+  if (t === "redraw" && dump(s, p).support >= p.support) return "neighbours";
+  if (t === "buy" && p.buys >= 3) return "buys";
+  if (t === "scare" && p.scared >= 0.3) return "scares";
+  if (t === "hush" && trail(p) < 4) return "clean";
+  if (t === "hush" && i === s.nell) return "nell";
+  if (t === "hush" && s.hushed === s.week) return "hushed";
+  if (s.moves < 1 && t !== "hush") return "moves";
+  return s.money < cost(s, t, i) ? "money" : null;
+}
+const allowed = (s, t, i) => blocked(s, t, i) === null;
+
+function act(s, t, i = 0) {
+  const T = TRICKS[t], p = s.places[i], out = { trick: t, place: i, caught: false };
+  s.money -= cost(s, t, i);
+  if (T.where !== "night" && t !== "hush") s.moves--;
+  // Nell is standing right there: twice the evidence, and it makes the paper
+  const watched = s.nell === i && (t === "buy" || t === "scare"), twice = watched ? 2 : 1;
+
+  if (t === "rally") p.support += T.gain;
+  if (t === "buy") { p.bought += T.gain * (1 - 0.2 * p.buys); p.witnesses += (T.trail + 4 * p.buys) * twice; p.buys++; }
+  if (t === "scare") { p.scared += T.gain; p.videos += T.trail * twice; }
+  if (t === "tv") { const g = T.gain * [1, 0.75][s.tv]; s.places.forEach(q => { q.support += g * { city: 0.8, town: 1.1, farm: 1.1 }[q.kind]; }); s.papers += T.trail + T.worse * s.tv; s.tv++; }
+  if (t === "poll") { s.fake += T.gain; s.places.forEach(q => { q.poll += T.gain; }); s.papers += T.trail + 3 * s.polls; s.polls++; }
+  if (t === "smear") { s.places.forEach(q => { q.support += T.gain; q.poll += T.gain; }); s.quiet = T.weeks; s.papers += T.trail + T.worse * s.smears; s.smears++; }
+  if (t === "judge") { s.limit += T.gain; s.judges++; }
+  if (t === "redraw") {
+    const q = dump(s, p), lost = T.gain * p.voters / q.voters;
+    p.support += T.gain; p.poll += T.gain; q.support -= lost; q.poll -= lost;
+    s.map += T.trail + T.worse * s.redraws; s.redraws++; s.borders.push([p.id, q.id]); out.other = q.id;
+  }
+  if (t === "hush") { p.witnesses *= T.keeps; p.videos *= T.keeps; p.hushed = true; s.hushed = s.week; }
+  if (t === "stuff") { p.stuffed += T.gain; p.boxes += T.trail + 2 * s.stuffs; s.stuffs++; }
+  if (t === "van") { p.lost = T.gain; p.boxes += T.trail + 3 * s.vans; s.vans++; }
+  if (watched) { s.stories++; p.support -= 0.015; out.caught = true; }
+  s.log.push(T.code + "abcdefghijkl"[i]);
+  return out;
+}
+
+// answer this week's dilemma: 0 or 1
+function answer(s, k) {
+  const e = DILEMMAS[s.dilemma][k];
+  s.money = Math.max(0, s.money + (e.money || 0));
+  s.moves += e.moves || 0;
+  s.papers += e.papers || 0;
+  for (const p of s.places) { p.support += (e.support || 0) + (e[p.kind] || 0); p.poll += (e.support || 0) + (e[p.kind] || 0) + (e.fake || 0); }
+  s.fake += e.fake || 0;
+  if (e.nell) s.nell = -1;
+  s.dilemma = null;
+  s.log.push("e" + k);
+}
+const affordable = (s, k) => s.money + (DILEMMAS[s.dilemma][k].money || 0) >= 0;
+
+// ---------- the end of a week ----------
+
+function endweek(s) {
+  s.places.forEach(p => p.history.push(p.poll));
+  const news = { week: s.week, story: null, visits: [], home: false };
+  // Lind campaigns where it matters most: the closest districts, or the biggest where every vote counts the same
+  if (s.quiet) { s.quiet--; news.home = true; }
+  else {
+    const total = ["total", "graduates"].includes(land(s).law);
+    const order = s.places.map(p => [p, total ? -p.voters * (0.8 + 0.4 * s.chance()) : Math.abs(now(s, p).share - 0.5)]).sort((a, b) => a[1] - b[1]);
+    for (const [p] of order.slice(0, 2)) { p.support -= LEVELS[s.level].lind; news.visits.push(p.id); }
+  }
+
+  // Nell goes where the smell is
+  const pull = s.places.map(p => (p.id === s.nell ? 0 : 1 + trail(p) / 3));
+  let r = s.chance() * sum(pull, x => x), i = 0;
+  while ((r -= pull[i]) > 0 && i < 11) i++;
+  s.nell = i;
+  if (s.chance() < storyrisk(s.places[i])) { s.stories++; s.places[i].support -= 0.01; news.story = i; }
+
+  s.week++;
+  s.money += RULES.income;
+  s.moves = RULES.moves;
+  s.log.push("..");
+  if (s.week > RULES.weeks) {
+    s.phase = "night";
+    // the luck of the day is settled now, but nobody sees it until the count
+    const mood = ["total", "graduates"].includes(land(s).law) ? s.chance.normal(RULES.mood) : 0;
+    s.day = s.places.map(() => ({ swing: mood + s.chance.normal(RULES.noise), late: s.chance.normal(0.012) }));
+    s.order = s.places.slice().sort((a, b) => a.voters - b.voters).map(p => p.id);
+  } else {
+    publish(s);
+    const left = Object.keys(DILEMMAS).filter(k => !s.had.includes(k)), k = s.chance.pick(left);
+    if (s.chance() < RULES.dilemma) { s.dilemma = k; s.had.push(k); }
+  }
+  return news;
+}
+const storyrisk = p => Math.min(0.9, trail(p) / RULES.nose);
+
+// ---------- the night ----------
+
+function countnext(s) {
+  const i = s.order[s.counted.length], p = s.places[i];
+  p.result = votes(land(s), p, s.day[i].swing, s.day[i].late);
+  s.counted.push(i);
+  s.log.push("cc");
+  if (s.counted.length === 12) { s.phase = "investigation"; prepare(s); }
+  return i;
+}
+const results = s => s.places.map(p => p.result);
+const counted = s => tally(s, results(s), s.counted);
+
+// ---------- the investigation ----------
+
+// the findings are read out in an order nobody can predict
+function prepare(s) {
+  const d = doubt(s, results(s));
+  s.won = enough(s, counted(s));
+  s.findings = s.chance.shuffle(Object.keys(d).filter(k => k !== "total" && d[k] >= 0.5)).map(k => ({ kind: k, points: Math.round(d[k]) }));
+  s.blamed = false; s.denied = false;
+  s.luck = s.chance() < 0.5;
+}
+const BLAME = 10;
+// blame someone else: this finding counts half. Costs money, once
+const canblame = s => !s.blamed && s.money >= BLAME;
+function blame(s, k) { s.blamed = true; s.money -= BLAME; const f = s.findings[k]; f.points = Math.round(f.points * 0.5); f.blamed = true; }
+// deny everything: it shrinks or it grows, and nobody knows which. Once
+function deny(s, k) { s.denied = true; const f = s.findings[k]; f.points = Math.round(f.points * (s.luck ? 0.55 : 1.45)); f.denied = s.luck ? "worked" : "failed"; }
+const proven = (s, n = s.findings.length) => sum(s.findings.slice(0, n), f => f.points);
+const thrown = s => proven(s) >= s.limit;
+const inpower = s => s.won && !thrown(s);
+
+// one star for getting away with it, more for doing it neatly
+const STARS = [80, 65];
+const stars = s => (inpower(s) ? 1 + STARS.filter(x => proven(s) <= x).length : 0);
+
+// ---------- links ----------
+
+const IDS = Object.keys(COUNTRIES), GRADES = Object.keys(LEVELS);
+const ALPHA = "abcdefghijklmnopqrstuvwxyz0123456789.-";
+// shifts every letter so nobody reads the answer in the address by accident
+const shift = (text, by) => [...text].map((ch, n) => ALPHA[(ALPHA.indexOf(ch) + by * (n * 7 + 11) + ALPHA.length * 9999) % ALPHA.length]).join("");
+const pack = s => shift(IDS.indexOf(s.country) + "" + GRADES.indexOf(s.level) + s.seed.toString(36) + "-" + s.log.join(""), 1);
+
+// play a packed election again, move by move. Returns null if it is not a valid one
+function unpack(code) {
+  try {
+    const t = shift(code, -1), dash = t.indexOf("-");
+    const s = newgame(IDS[+t[0]], GRADES[+t[1]], parseInt(t.slice(2, dash), 36));
+    const moves = t.slice(dash + 1).match(/../g) || [], tricks = Object.fromEntries(Object.entries(TRICKS).map(([k, v]) => [v.code, k]));
+    for (const m of moves) {
+      if (m === "..") endweek(s);
+      else if (m === "cc") countnext(s);
+      else if (m[0] === "e" && s.dilemma) answer(s, +m[1]);
+      else { const i = "abcdefghijkl".indexOf(m[1]); if (!allowed(s, tricks[m[0]], i)) return null; act(s, tricks[m[0]], i); }
+    }
+    return s;
+  } catch { return null; }
+}
