@@ -36,7 +36,7 @@ const HEADLINES = {
   story: ["What is going on in {p}?", "{p} locals told not to talk, talk", "Quill finds the envelopes in {p}", "Our reporter opened a cupboard in {p}. Oh dear"],
   visit: ["Lind visits {p} and {q}, fixes a bus", "Lind listens to people in {p} and {q}. They like it", "Lind explains her plan in {p} and {q}. It has page numbers", "Lind remembers everyone's name in {p}, then does it again in {q}"],
   home: ["Lind stays in to prove she is not three owls", "Lind cancels visits, returns library book on camera"],
-  quiet: ["Grist campaign has 'quiet week'. Nobody believes it", "Local duck wins award", "Correction: Mr Grist did not invent soup", "Weather: some", "Crossword: seven letters, 'not honest'. Five attempts so far"],
+  quiet: ["Village with one voter and a goose reports record turnout", "Grist campaign has 'quiet week'. Nobody believes it", "Local duck wins award", "Correction: Mr Grist did not invent soup", "Weather: some", "Crossword: seven letters, 'not honest'. Five attempts so far"],
   night: ["The polls have closed. The counting begins"],
   win: ["{p} goes to Grist", "{p} chooses Grist, on purpose or otherwise", "Grist takes {p}"],
   lose: ["{p} goes to Lind", "{p} picks Lind", "Lind takes {p}"]
@@ -74,6 +74,39 @@ const BLOCKED = {
   neighbours: "All its neighbours like Grist more", buys: "Everyone here has enough toasters", scares: "They are already hiding", clean: "Nothing to clean up here",
   nell: "Not while Nell is here", hushed: "Once a week", stuffs: "You are out of spare ballots", vans: "You are out of vans", moves: "No moves left this week",
   money: "Not enough money", counted: "Already counted", phase: "Read the Lantern first"
+};
+
+// What Kalo Adder has to say. He says it to you, but mostly about everybody else.
+const KALO = {
+  first: "Meet Bolo Grist. He wants to be president. He also wanted to be a lighthouse, so don't ask why.",
+  again: ["Back again? I was just shredding something unrelated.", "Grist has written his own speech. I've eaten it.", "Honest work is always there if this fails. So let's not fail.", "I promised Grist he'd win. I promised the police something else.", "A good plan has no witnesses. Ours has a snake."],
+  done: "Five countries. One idiot. All mine. Shall we do it again, but cleaner?",
+  land: {
+    brovenia: "Twelve districts, and seven will do. A child could rig it. One did.",
+    pellaria: "Every vote counts here. How tiresome. We'll need rather a lot of them.",
+    voltania: "Win a city, collect three points. It's a loyalty card with riots.",
+    scholia: "Clever people count three times here. Grist counts on his fingers.",
+    obligia: "Everybody has to vote, even the sensible ones. Watch the turnout."
+  },
+  shut: "Patience. Win {p} first. Or fail there three times, and I'll pretend you didn't.",
+  daily: "One new map a day, the same for everybody. So you can lose to your friends in person.",
+  hunt: "Work for the reporter? Two-faced, sneaky, disloyal. I'm so proud of you.",
+  how: "You'd like instructions? For crime? Adorable.",
+  mute: "Music covers the sound of shredding.",
+  level: { easy: "Easy. For those who fear prison.", normal: "Normal. The usual amount of lawyers.", hard: "Hard. I'll pack a bag, just in case." },
+  tips: {
+    start: "Start with the pale districts. They're nearly ours and don't know it yet.",
+    doubt: "One more toaster and we're all in prison. Stop helping.",
+    ahead: "We're winning. Now do as little as possible. It worked for Grist's whole career.",
+    broke: "We're out of money. I suppose we could try being liked.",
+    nell: "Nell is in {p}, right next to our evidence. Do try to look innocent.",
+    late: "Nearly there. Anything clumsy now will be remembered fondly in court.",
+    usual: "Small wins in many places. Big wins look like crimes, mostly because they are."
+  },
+  won: "Elected, and nobody is in prison. I hardly recognise us.",
+  perfect: "Not a single fingerprint. I almost feel honest.",
+  thrown: "Thrown out. I blame the intern, and I'd like that in writing.",
+  lost: "We lost fairly. I've never been so ashamed."
 };
 
 const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator" };

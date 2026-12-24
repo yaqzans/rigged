@@ -1,10 +1,10 @@
 # Rigged
 
-[![Bolo Grist, a very happy man with a moustache, in front of the word Rigged](docs/rigged.png)](https://yaqzans.github.io/rigged/)
+[![Kalo Adder and his snake at a desk in a shady back room, with five countries pinned to a board](docs/rigged.png)](https://yaqzans.github.io/rigged/)
 
 **[Play it here](https://yaqzans.github.io/rigged/)**, on a phone or a computer. Nothing to install.
 
-Bolo Grist wants to be president, and nobody likes him. You have seven weeks to get him elected. Buy votes, scare people off, move a border, buy a TV station. Winning is easy. The hard part comes after, when the investigators ask how he did it.
+You are Kalo Adder. You fix elections, and people say you're a snake. Your client, Bolo Grist, wants to be president, and nobody likes him. You have seven weeks to get him elected. Buy votes, scare people off, move a border, buy a TV station. Winning is easy. The hard part comes after, when the investigators ask how he did it.
 
 ![The map in the middle of a campaign](docs/campaign.png)
 
@@ -12,7 +12,7 @@ Bolo Grist wants to be president, and nobody likes him. You have seven weeks to 
 - **Nell Quill.** She's a reporter, she visits a new district every week, and cheating in front of her counts double.
 - **Switch sides.** Work for Nell and find out how somebody else rigged an election.
 - **Send it to a friend.** When you get away with it, copy a link. Your friend gets your election and has to work out what you did.
-- **Today's election.** One map a day, the same for everyone.
+- **Daily challenge.** One new map a day, the same for everyone, so you can compare with friends.
 
 All people, countries and ducks are made up.
 

@@ -10,27 +10,31 @@ function todays() {
 
 function menu() {
   hide(); scrollTo(0, 0); history.replaceState(null, "", location.pathname + location.search);
-  const got = c => save.stars[c + "." + save.level] || 0, done = save.daily[today()], c = save.current && unpack(save.current.code);
-  app.className = "menu";
-  app.innerHTML = `<div class="poster"><div class="rays"></div><div class="man">${grist("win")}</div><div class="say"><h1>Rigged</h1><p>This man has to win an election. Nobody likes him.</p>
-      ${c ? `<button type="button" class="go" id="resume">Continue in ${COUNTRIES[c.country].name}</button>` : `<button type="button" class="go" id="play">${Object.keys(save.tries).length ? "Play" : "Get him elected"}</button>`}<button type="button" class="plain" id="how">How to play</button></div></div>
-    <section class="career"><div class="row"><h2>Five countries, five voting laws</h2><div class="tabs" role="group" aria-label="Difficulty">${GRADES.map(g => `<button type="button" data-level="${g}" aria-pressed="${g === save.level}">${LEVELNAME[g]}</button>`).join("")}</div></div>
-      <div class="lands">${IDS.map(id => { const open = unlocked(id), n = got(id); return `<button type="button" class="land" data-land="${id}" ${open ? "" : "disabled"}>${mini(id)}<b>${COUNTRIES[id].name}</b><span>${open ? COUNTRY[id].law : "Win " + COUNTRIES[IDS[IDS.indexOf(id) - 1]].name + " first, or lose there three times"}</span><em aria-label="${n} of 3 stars">${open ? "★".repeat(n) + `<i>${"★".repeat(3 - n)}</i>` : "Locked"}</em></button>`; }).join("")}</div></section>
-    <div class="more"><button type="button" class="card" id="daily"><div class="who">${lind()}</div><div><b>Today's election</b><span>${done ? (done.stars ? "You won it with " + plural(done.stars, "star") + ". New one tomorrow" : "You lost this one. New one tomorrow") : "Everyone gets the same map today"}</span></div></button>
-      <button type="button" class="card" id="hunt"><div class="who">${nell()}</div><div><b>Switch sides</b><span>${save.cases ? `Investigate a rigged election. You solved ${save.solved} of ${save.cases}` : "Work for Nell and catch somebody else cheating"}</span></div></button></div>
-    <p class="foot"><button type="button" class="plain" id="mute">Sound: ${save.sound ? "on" : "off"}</button><span>All people, countries and ducks are made up.</span></p>`;
-  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  on("play", () => campaign(IDS.filter(unlocked).find(x => !got(x)) || IDS[0], save.level)); on("resume", () => resume(c)); on("how", howto);
-  on("daily", () => campaign(...todays(), today())); on("hunt", newcase);
-  on("mute", () => { save.sound = !save.sound; keep(); $("mute").textContent = "Sound: " + (save.sound ? "on" : "off"); sound("tap"); });
-  app.querySelectorAll("[data-level]").forEach(b => { b.onclick = () => { save.level = b.dataset.level; keep(); const y = scrollY; menu(); scrollTo(0, y); }; });
-  app.querySelectorAll("[data-land]").forEach(b => { b.onclick = () => campaign(b.dataset.land, save.level); });
-}
-
-// a tiny map for each country's button
-function mini(id) {
-  const n = IDS.indexOf(id) + 3, m = shape(n * 41, false), r = dice(n);
-  return `<svg viewBox="0 0 ${m.box[0]} ${m.box[1]}" aria-hidden="true">${m.cells([]).map(d => `<path d="${d}" style="fill:${shade(0.5 + (r() - 0.5) * 0.24)}"/>`).join("")}</svg>`;
+  const saved = save.current && unpack(save.current.code), nextup = IDS.filter(unlocked).find(c => !save.stars[c + "." + save.level]);
+  const here = saved ? saved.country : nextup || null, first = !Object.keys(save.tries).length;
+  const all = IDS.every(c => GRADES.some(g => save.stars[c + "." + g]));
+  const main = saved ? ['id="resume"', "Continue in " + COUNTRIES[saved.country].name] : ['id="play"', first ? "Get him elected" : "Play " + COUNTRIES[nextup || IDS[0]].name];
+  const focus = keepfocus();
+  app.className = "menu"; app.innerHTML = `<h1 class="unseen">Rigged</h1>` + room(innerWidth < 900, main, here);
+  const line = first ? KALO.first : all ? KALO.done : KALO.again[Math.floor(Math.random() * KALO.again.length)];
+  const say = t => { $("speech").textContent = t; }; say(line);
+  const press = (b, act, remark) => {
+    b.addEventListener("click", act);
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+    if (remark) for (const [on, off] of [["pointerenter", "pointerleave"], ["focus", "blur"]]) { b.addEventListener(on, () => say(remark)); b.addEventListener(off, () => say(line)); }
+  };
+  const on = (id, act, remark) => { const b = $(id); if (b) press(b, act, remark); };
+  on("play", () => campaign(nextup || IDS[0], save.level)); on("resume", () => resume(saved));
+  on("how", howto, KALO.how); on("daily", () => campaign(...todays(), today()), KALO.daily); on("hunt", newcase, KALO.hunt);
+  on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, KALO.mute);
+  const redo = () => { const y = scrollY; menu(); scrollTo(0, y); };
+  app.querySelectorAll("[data-level]").forEach(b => press(b, () => { save.level = b.dataset.level; keep(); sound("tap"); redo(); }, KALO.level[b.dataset.level]));
+  app.querySelectorAll("[data-land]").forEach(b => {
+    const c = b.dataset.land, shut = KALO.shut.replace("{p}", COUNTRIES[IDS[IDS.indexOf(c) - 1]]?.name);
+    if (unlocked(c)) press(b, () => campaign(c, save.level), KALO.land[c]);
+    else press(b, () => { say(shut); sound("bad"); b.classList.remove("no"); b.getBBox(); b.classList.add("no"); }, shut);
+  });
+  focus();
 }
 
 function resume(state) {
@@ -42,7 +46,7 @@ function resume(state) {
 
 function howto() {
   show(`<div class="how"><h2>How to play</h2>
-    <div class="step"><div class="who">${grist("smug")}</div><p><b>Get Grist elected.</b> You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
+    <div class="step"><div class="who">${adder("smug")}</div><p><b>You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
     <div class="step"><div class="who">${nell()}</div><p><b>Don't get caught.</b> Everything dirty leaves evidence, shown as red dots. Nell Quill visits a different district each week. Cheat where she is and it counts double.</p></div>
     <div class="step"><div class="who">${lind()}</div><p><b>Win by a little.</b> After the count, investigators add up the doubt: results that beat the polls, strange turnout, witnesses, paperwork. At 100, your win is thrown out.</p></div>
     <button type="button" class="go" id="ok">Got it</button></div>`, () => {});
@@ -57,8 +61,9 @@ function follow() {
   if (c.bottom > floor || c.top < top) scrollBy({ top: Math.min(c.top - top - 8, Math.max(c.bottom - floor + 12, c.top < top ? -1e4 : 0)), behavior: "smooth" });
 }
 
-let resized = narrow();
-addEventListener("resize", () => { if (narrow() === resized) return; resized = narrow(); if (app.classList.contains("case")) drawcase(); else if (app.classList.contains("game")) drawgame(); });
+const shapeof = () => (narrow() ? 0 : innerWidth < 900 ? 1 : 2);
+let resized = shapeof();
+addEventListener("resize", () => { if (shapeof() === resized) return; resized = shapeof(); if (app.classList.contains("case")) drawcase(); else if (app.classList.contains("menu")) menu(); else if (app.classList.contains("game")) drawgame(); });
 
 function open() {
   const h = decodeURIComponent(location.hash.slice(1));
