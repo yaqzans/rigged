@@ -19,10 +19,10 @@ You have seven weeks. Buying votes and moving borders makes winning easy. Then t
 if there is too much doubt, the result is thrown out. So the best win is a small, boring, believable one.
 
 <p align="center">
-<img src="docs/shots/map.png" width="425" alt="The map in week 2, with one border already moved and the tricks you can use in a district">
-<img src="docs/shots/paper.png" width="425" alt="The Daily Lantern, with a dilemma: Grist has insulted a cow">
-<img src="docs/shots/verdict.png" width="425" alt="The investigators read out what they found, and you can blame the intern or deny everything">
-<img src="docs/shots/case.png" width="425" alt="Working for Nell: a district where the result jumped far above the polls">
+<img src="docs/shots/map.png" width="49%" alt="The map in week 2, with one border already moved and the tricks you can use in a district">
+<img src="docs/shots/paper.png" width="49%" alt="The Daily Lantern, with a dilemma: Grist has insulted a cow">
+<img src="docs/shots/verdict.png" width="49%" alt="The investigators read out what they found, and you can blame the intern or deny everything">
+<img src="docs/shots/case.png" width="49%" alt="Working for Nell: a district where the result jumped far above the polls">
 </p>
 
 ## How to play

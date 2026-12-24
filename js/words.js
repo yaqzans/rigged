@@ -79,7 +79,7 @@ const BLOCKED = {
 // What Kalo Adder has to say. He says it to you, but mostly about everybody else.
 const KALO = {
   first: "Meet Bolo Grist. He wants to be president. He also wanted to be a lighthouse, so don't ask why.",
-  again: ["Back again? I was just shredding something unrelated.", "Grist has written his own speech. I've eaten it.", "Honest work is always there if this fails. So let's not fail.", "I promised Grist he'd win. I promised the police something else.", "A good plan has no witnesses. Ours has a snake."],
+  again: ["Back again? I was just shredding something unrelated.", "Grist has written his own speech. I've eaten it.", "Honest work is always there if this fails. So let's not fail.", "I promised Grist he'd win. I promised the police something else.", "A good plan has no witnesses. Ours has Grist."],
   done: "Five countries. One idiot. All mine. Shall we do it again, but cleaner?",
   land: {
     brovenia: "Twelve districts, and seven will do. A child could rig it. One did.",

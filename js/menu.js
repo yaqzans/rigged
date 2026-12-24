@@ -46,7 +46,7 @@ function resume(state) {
 
 function howto() {
   show(`<div class="how"><h2>How to play</h2>
-    <div class="step"><div class="who">${adder("smug")}</div><p><b>You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
+    <div class="step"><div class="who">${kalo("smug")}</div><p><b>You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
     <div class="step"><div class="who">${nell()}</div><p><b>Don't get caught.</b> Everything dirty leaves evidence, shown as red dots. Nell Quill visits a different district each week. Cheat where she is and it counts double.</p></div>
     <div class="step"><div class="who">${lind()}</div><p><b>Win by a little.</b> After the count, investigators add up the doubt: results that beat the polls, strange turnout, witnesses, paperwork. At 100, your win is thrown out.</p></div>
     <button type="button" class="go" id="ok">Got it</button></div>`, () => {});

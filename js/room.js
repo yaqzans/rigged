@@ -5,28 +5,20 @@ const SLAB = 'font-family="Alfa Slab One, Rockwell, serif"', ZILLA = 'font-famil
 
 // ---------- the man you play ----------
 
-const ADDER = {
-  smug: ["M37 50q8-5 16-1M68 44q8-7 17-3", "M50 84q9 5 21-4"],
-  win: ["M37 48q8-7 16-3M68 43q8-8 17-4", "M47 82q14 10 27-3-3 9-13 10-9 0-14-7z"],
-  worry: ["M37 46q8-1 15 4M69 49q7-5 16-4", "M50 87q5-5 11-2t10-2"]
+const KALOMOOD = {
+  smug: ["M40 55q7-3 13 1M67 54q7-5 13-2", '<path d="M50 83q12 3 21-5"/>'],
+  win: ["M39 53q7-5 14 0M67 53q7-5 14 0", '<path d="M48 80h25q-2 11-12 11t-13-11z" fill="#fff"/>'],
+  worry: ["M40 56l13-4M80 56l-13-4", '<path d="M50 85q5-5 10-1t11-1"/>']
 };
-function adder(mood = "smug") {
-  const [brows, mouth] = ADDER[mood];
+function kalo(mood = "smug") {
+  const [brows, mouth] = KALOMOOD[mood];
   return `<svg viewBox="0 0 120 120" class="face" aria-hidden="true">
-    <path d="M4 120q3-20 34-28h46q29 8 32 28z" fill="#26242a"/><path d="M44 90l17 14 17-14v30H44z" fill="#fff"/><path d="M36 78l8 12 17 16-14 14-15-26zM86 78l-8 12-17 16 14 14 15-26z" fill="#3a3740"/><path d="M57 103h8l3 17H54z" fill="#5b7d3a"/>
-    <path d="M47 78h28v14q-14 12-28 0z" fill="#d3a688"/>
-    <path d="M33 60q-6-2-5 6t7 8zM89 60q6-2 5 6t-7 8z" fill="#dcb193"/>
-    <path d="M34 42q2-20 27-20t27 20q2 17-3 32-6 15-15 21-9 5-18 0-9-6-15-21-5-15-3-32z" fill="#ecc6a9"/>
-    <path d="M42 71q2 9 8 14M80 71q-2 9-8 14" stroke="#d3a688" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M32 52q-6-36 29-38 35 2 29 38-3-12-9-17-10 0-20 9-10-9-20-9-6 5-9 17z" fill="#1c1a1f"/><path d="M70 17q12 5 14 19-8-7-18-8z" fill="#c9c7c2"/>
-    <ellipse cx="46" cy="58" rx="6" ry="4.500" fill="#fff"/><ellipse cx="76" cy="58" rx="6" ry="4.500" fill="#fff"/><circle cx="48" cy="58" r="2.900" fill="${INK}"/><circle cx="78" cy="58" r="2.900" fill="${INK}"/>
-    ${mood === "worry" ? "" : '<path d="M39 56q7-5 14 0M69 56q7-5 14 0" stroke="#d3a688" stroke-width="4" fill="none"/>'}
-    <circle cx="76" cy="58" r="10.500" fill="#cfe6e4" fill-opacity=".28" stroke="#c89a2b" stroke-width="2.500"/><path d="M86 62q5 16 2 34" stroke="#c89a2b" stroke-width="1.500" fill="none"/>
-    <path d="${brows}" stroke="#1c1a1f" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <path d="M60 56q-5 14-4 18 5 3 10 0" stroke="#c98f6e" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <path d="${mouth}" stroke="#6b2f24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="${mood === "win" ? "#fff" : "none"}"/>
-    <path d="M60 79q-6-3-13 1M62 79q6-3 13 0" stroke="#1c1a1f" stroke-width="2.200" stroke-linecap="round" fill="none"/>
-    <g class="snake"><path d="M112 112q-16-14-18-4t-14 6-6-14q-2-12 9-13" stroke="${INK}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M112 112q-16-14-18-4t-14 6-6-14q-2-12 9-13" stroke="#7d9c4a" stroke-width="7.500" stroke-linecap="round" fill="none"/><path d="M111 111q-15-12-17-3t-13 4-6-12" stroke="${INK}" stroke-width="2.500" stroke-dasharray="3 5" fill="none"/><ellipse cx="86" cy="87" rx="9" ry="6.500" fill="#7d9c4a" stroke="${INK}" stroke-width="2"/><circle cx="88" cy="85" r="1.500" fill="${INK}"/><path d="M95 88h7l3-2M102 88l3 2" stroke="#b3261e" stroke-width="1.700" fill="none"/></g></svg>`;
+    <path d="M8 120q3-22 32-27h40q29 5 32 27z" fill="#4b5347"/><path d="M60 100l-14 20h28z" fill="#5b6457"/><path d="M38 88q22 15 44 0l4 12q-26 16-52 0z" fill="#b3261e"/><path d="M68 104h14l3 16H70z" fill="#9c1f18"/><path d="M73 112h9M74 116h9" stroke="#e2a829" stroke-width="2"/>
+    <path d="M34 60q-7-2-6 6t8 7zM86 60q7-2 6 6t-8 7z" fill="#cf9a72"/><path d="M36 40h48q4 28-2 39-8 13-22 13T38 79q-6-11-2-33z" fill="#dda983"/><path d="M34 48q-2 13 3 20l4-18zM86 48q2 13-3 20l-4-18z" fill="#3a2a20"/>
+    <path d="M29 47q-5-19 12-26 20-7 40 0 16 7 11 24-32-8-63 2z" fill="#8a6844"/><path d="M46 20q-9 9-9 22M75 20q8 8 9 20M60 18v22" stroke="#765638" stroke-width="2.500" fill="none"/><path d="M53 18q7-5 15 0z" fill="#765638"/><path d="M26 49q14-15 40-13 22 1 29 11-32-6-69 2z" fill="#6b4d31"/>
+    <ellipse cx="47" cy="63" rx="5" ry="5.500" fill="#fff"/><ellipse cx="73" cy="63" rx="5" ry="5.500" fill="#fff"/><circle cx="48.500" cy="63.500" r="2.700" fill="${INK}"/><circle cx="74.500" cy="63.500" r="2.700" fill="${INK}"/>
+    <path d="${brows}" stroke="#3a2a20" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M60 62q-7 10-5 13 5 3 11 0 2-3-6-13z" fill="#c78a62"/>
+    <g stroke="#7a3b26" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" fill="none">${mouth}</g></svg>`;
 }
 
 // ---------- small drawing helpers ----------
@@ -93,14 +85,14 @@ function room(tall, main, here) {
     const at = { brovenia: [682, 144, -4], pellaria: [910, 138, 2], voltania: [1136, 148, -2], scholia: [796, 348, 3], obligia: [1026, 352, -3] }, k = 0.95;
     return `<svg class="room" viewBox="0 0 1300 760" fill="${INK}">${stripes(592)}<path d="M200 60L-160 600H820L262 60z" fill="#ffe9a0" opacity=".17"/>
       ${board(560, 30, 700, 436)}${string(["brovenia", "pellaria", "voltania", "obligia", "scholia"].map(c => [at[c][0], at[c][1] - 84]))}${IDS.map(c => photo(c, ...at[c], k, false, c === here)).join("")}
-      ${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${put(adder("smug"), 14, 246, 368)}${desk(592)}
+      ${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${put(kalo("smug"), 14, 246, 368)}${desk(592)}
       ${bubble(408, 486, 424, 88, "M410 506L372 494L410 528", 18)}
       ${button(main[0], 44, 624, 340, 66, 25, main[1])}${levels(44, 704, 340, 38, 17)}
       ${cash(424, 652)}${gift(536, 676)}${radio(676, 664, 0.92)}${note(772, 646, 5, 0.86)}${lantern(866, 558, -4, 0.92)}${folder(1090, 546, 4, 0.92)}</svg>`;
   }
   const at = { brovenia: [104, 700, -3], pellaria: [286, 706, 3], voltania: [104, 868, 2], scholia: [286, 876, -3], obligia: [195, 1040, -1] };
   return `<svg class="room" viewBox="0 0 390 1450" fill="${INK}">${stripes(440)}<path d="M170 60L-60 440H450L220 60z" fill="#ffe9a0" opacity=".17"/>
-    ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${put(adder("smug"), 14, 256, 212)}${desk(440)}
+    ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${put(kalo("smug"), 14, 256, 212)}${desk(440)}
     ${button(main[0], 20, 464, 350, 62, 24, main[1])}${levels(20, 538, 350, 40, 17)}
     ${board(8, 594, 374, 540)}${string(["brovenia", "pellaria", "scholia", "voltania", "obligia"].map(c => [at[c][0], at[c][1] - 70]))}${IDS.map(c => photo(c, ...at[c], 0.8, true, c === here)).join("")}
     ${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${gift(256, 1398, 0.88)}</svg>`;

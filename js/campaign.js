@@ -14,12 +14,12 @@ function campaign(country, level, seed = Math.floor(Math.random() * 1e8), today 
   report(pickline("start"));
   const c = COUNTRIES[country], w = COUNTRY[country];
   drawgame();
-  const job = () => show(`<div class="brief"><div class="who">${adder("smug")}</div><div><p class="kick">${today ? "Today's challenge" : "Your next job"}</p><h2>${c.name}</h2><p class="law">${w.law}.</p><p>${w.twist}</p>
+  const job = () => show(`<div class="brief"><div class="who">${kalo("smug")}</div><div><p class="kick">${today ? "Today's challenge" : "Your next job"}</p><h2>${c.name}</h2><p class="law">${w.law}.</p><p>${w.twist}</p>
     ${newtricks(country)}<button type="button" class="go" id="ok">Start the campaign</button></div></div>`, () => {});
   const start = () => { job(); $("ok").onclick = () => { hide(); sound("stamp"); }; };
   if (save.seen.kalo) return start();
   // the very first time, say who you are
-  show(`<div class="brief"><div class="who">${adder("smug")}</div><div><p class="kick">You are</p><h2>Kalo Adder</h2><p class="law">You fix elections.</p><p>Kalo means black, and the rest means snake. People say it suits you. You say that's unfair to snakes.</p><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><button type="button" class="go" id="ok">Take the job</button></div></div>`, () => {});
+  show(`<div class="brief"><div class="who">${kalo("smug")}</div><div><p class="kick">You are</p><h2>Kalo Adder</h2><p class="law">You fix elections.</p><p>Kalo means black, and the rest means snake. People say it suits you. You say that's unfair to snakes.</p><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><button type="button" class="go" id="ok">Take the job</button></div></div>`, () => {});
   $("ok").onclick = () => { save.seen.kalo = true; keep(); sound("stamp"); start(); };
 }
 // a word of advice, picked by how things are going
@@ -161,7 +161,7 @@ function sidepanel() {
   if (s.phase === "campaign") {
     const country = own.filter(t => TRICKS[t].where === "country"), r = p && now(s, p);
     const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2><p class="sub">${p.kind[0].toUpperCase() + p.kind.slice(1)} with ${p.voters},000 voters${land(s).law === "points" ? `, worth ${plural(POINTS[p.kind], "point")}` : ""}${land(s).weight ? `, ${Math.round(GRADUATES[p.kind] * 100)}% graduates` : ""}. The polls say ${pc(p.poll)}. Turnout: ${pc(r.turnout)}, last time ${pc(p.turnout)}.</p>${own.filter(t => TRICKS[t].where === "district").map(t => trickbutton(t, chosen)).join("")}</div>`
-      : `<div class="here empty"><div class="advice"><div class="who">${adder(doubt(s).total > s.limit * 0.85 ? "worry" : "smug")}</div><p>${tip()}</p></div><p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
+      : `<div class="here empty"><div class="advice"><div class="who">${kalo(doubt(s).total > s.limit * 0.85 ? "worry" : "smug")}</div><p>${tip()}</p></div><p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
     return here + `<div class="country"><h3>Whole country</h3>${country.map(t => trickbutton(t)).join("")}</div><button type="button" class="go" id="next">${s.week === RULES.weeks ? "Close the campaign" : "End week " + s.week}${s.moves > 0 && !s.dilemma ? ` <small>${plural(s.moves, "move")} left</small>` : ""}</button>`;
   }
   if (s.phase === "night") {
@@ -172,7 +172,7 @@ function sidepanel() {
   return ending();
 }
 
-const says = (look, k) => `<div class="advice"><div class="who">${adder(look)}</div><p>${KALO[k]}</p></div>`;
+const says = (look, k) => `<div class="advice"><div class="who">${kalo(look)}</div><p>${KALO[k]}</p></div>`;
 function ending() {
   const w = COUNTRY[s.country], c = COUNTRIES[s.country];
   if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("worry", "lost")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p></div>` + after(false);
