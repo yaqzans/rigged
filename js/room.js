@@ -3,23 +3,18 @@
 const INK = "#1f1d1a", WHITE = "#fffefa";
 const SLAB = 'font-family="Alfa Slab One, Rockwell, serif"', ZILLA = 'font-family="Zilla Slab, Rockwell, serif" font-weight="700"', SANS = 'font-family="Barlow, Segoe UI, sans-serif" font-weight="600"', MID = 'text-anchor="middle"';
 
-// ---------- the man you play ----------
+// ---------- the man you play. Nobody ever sees his face ----------
 
-const KALOMOOD = {
-  smug: ["M40 55q7-3 13 1M67 54q7-5 13-2", '<path d="M50 83q12 3 21-5"/>'],
-  win: ["M39 53q7-5 14 0M67 53q7-5 14 0", '<path d="M48 80h25q-2 11-12 11t-13-11z" fill="#fff"/>'],
-  worry: ["M40 56l13-4M80 56l-13-4", '<path d="M50 85q5-5 10-1t11-1"/>']
-};
-function kalo(mood = "smug") {
-  const [brows, mouth] = KALOMOOD[mood];
+function adder() {
   return `<svg viewBox="0 0 120 120" class="face" aria-hidden="true">
-    <path d="M8 120q3-22 32-27h40q29 5 32 27z" fill="#4b5347"/><path d="M60 100l-14 20h28z" fill="#5b6457"/><path d="M38 88q22 15 44 0l4 12q-26 16-52 0z" fill="#b3261e"/><path d="M68 104h14l3 16H70z" fill="#9c1f18"/><path d="M73 112h9M74 116h9" stroke="#e2a829" stroke-width="2"/>
-    <path d="M34 60q-7-2-6 6t8 7zM86 60q7-2 6 6t-8 7z" fill="#cf9a72"/><path d="M36 40h48q4 28-2 39-8 13-22 13T38 79q-6-11-2-33z" fill="#dda983"/><path d="M34 48q-2 13 3 20l4-18zM86 48q2 13-3 20l-4-18z" fill="#3a2a20"/>
-    <path d="M29 47q-5-19 12-26 20-7 40 0 16 7 11 24-32-8-63 2z" fill="#8a6844"/><path d="M46 20q-9 9-9 22M75 20q8 8 9 20M60 18v22" stroke="#765638" stroke-width="2.500" fill="none"/><path d="M53 18q7-5 15 0z" fill="#765638"/><path d="M26 49q14-15 40-13 22 1 29 11-32-6-69 2z" fill="#6b4d31"/>
-    <ellipse cx="47" cy="63" rx="5" ry="5.500" fill="#fff"/><ellipse cx="73" cy="63" rx="5" ry="5.500" fill="#fff"/><circle cx="48.500" cy="63.500" r="2.700" fill="${INK}"/><circle cx="74.500" cy="63.500" r="2.700" fill="${INK}"/>
-    <path d="${brows}" stroke="#3a2a20" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M60 62q-7 10-5 13 5 3 11 0 2-3-6-13z" fill="#c78a62"/>
-    <g stroke="#7a3b26" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" fill="none">${mouth}</g></svg>`;
+    <path d="M84 118q26-14 25-54" stroke="#434b40" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M103 60h13v8h-13z" fill="#333a31"/><path d="M104 58q-3-9 3-13 7-3 10 3 2 6-1 11z" fill="#cf9a72"/>
+    <path d="M4 120q2-23 32-29h46q30 6 32 29z" fill="#434b40"/><path d="M59 104v16" stroke="#333a31" stroke-width="2.500"/>
+    <path d="M33 58q-7-2-6 6t8 7zM85 58q7-2 6 6t-8 7z" fill="#cf9a72"/><path d="M45 74h28v18H45z" fill="#c48d66"/><path d="M34 44h50q4 26-8 36-17 6-34 0-12-10-8-36z" fill="#3a2a20"/>
+    <path d="M37 86q22 9 44 0l5 11q-27 12-54 0z" fill="#b3261e"/><path d="M44 97l13 3-3 20H39z" fill="#9c1f18"/><path d="M41 112h13M40 116h14" stroke="#e2a829" stroke-width="2"/>
+    <path d="M27 50q-6-22 12-29 20-7 40 0 18 7 12 29-32 7-64 0z" fill="#8a6844"/><path d="M45 20q-11 12-11 31M73 20q11 12 11 31M59 18v35" stroke="#765638" stroke-width="2.500" fill="none"/><path d="M52 18q7-5 15 0z" fill="#765638"/><path d="M27 46q32 7 64 0v5q-32 7-64 0z" fill="#6b4d31"/></svg>`;
 }
+// the string he pulls, from his hand to wherever
+const pull = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 22} ${x2} ${y2}" fill="none" stroke="#b3261e" stroke-width="3.500"/>`;
 
 // ---------- small drawing helpers ----------
 
@@ -85,14 +80,14 @@ function room(tall, main, here) {
     const at = { brovenia: [682, 144, -4], pellaria: [910, 138, 2], voltania: [1136, 148, -2], scholia: [796, 348, 3], obligia: [1026, 352, -3] }, k = 0.95;
     return `<svg class="room" viewBox="0 0 1300 760" fill="${INK}">${stripes(592)}<path d="M200 60L-160 600H820L262 60z" fill="#ffe9a0" opacity=".17"/>
       ${board(560, 30, 700, 436)}${string(["brovenia", "pellaria", "voltania", "obligia", "scholia"].map(c => [at[c][0], at[c][1] - 84]))}${IDS.map(c => photo(c, ...at[c], k, false, c === here)).join("")}
-      ${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${put(kalo("smug"), 14, 246, 368)}${desk(592)}
+      ${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${pull(354, 398, 474, 250)}<circle cx="474" cy="249" r="8" fill="#b3261e" stroke="${INK}" stroke-width="2.500"/>${put(adder(), 14, 246, 368)}${desk(592)}
       ${bubble(408, 486, 424, 88, "M410 506L372 494L410 528", 18)}
       ${button(main[0], 44, 624, 340, 66, 25, main[1])}${levels(44, 704, 340, 38, 17)}
       ${cash(424, 652)}${gift(536, 676)}${radio(676, 664, 0.92)}${note(772, 646, 5, 0.86)}${lantern(866, 558, -4, 0.92)}${folder(1090, 546, 4, 0.92)}</svg>`;
   }
   const at = { brovenia: [104, 700, -3], pellaria: [286, 706, 3], voltania: [104, 868, 2], scholia: [286, 876, -3], obligia: [195, 1040, -1] };
   return `<svg class="room" viewBox="0 0 390 1450" fill="${INK}">${stripes(440)}<path d="M170 60L-60 440H450L220 60z" fill="#ffe9a0" opacity=".17"/>
-    ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${put(kalo("smug"), 14, 256, 212)}${desk(440)}
+    ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${pull(209, 345, 322, 288)}<circle cx="322" cy="288" r="6" fill="#b3261e" stroke="${INK}" stroke-width="2"/>${put(adder(), 14, 256, 212)}${desk(440)}
     ${button(main[0], 20, 464, 350, 62, 24, main[1])}${levels(20, 538, 350, 40, 17)}
     ${board(8, 594, 374, 540)}${string(["brovenia", "pellaria", "scholia", "voltania", "obligia"].map(c => [at[c][0], at[c][1] - 70]))}${IDS.map(c => photo(c, ...at[c], 0.8, true, c === here)).join("")}
     ${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${gift(256, 1398, 0.88)}</svg>`;

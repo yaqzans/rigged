@@ -76,8 +76,8 @@ const BLOCKED = {
   money: "Not enough money", counted: "Already counted", phase: "Read the Lantern first"
 };
 
-// What Kalo Adder has to say. He says it to you, but mostly about everybody else.
-const KALO = {
+// What Adder mutters in the back room. That's you.
+const ADDER = {
   first: "Meet Bolo Grist. He wants to be president. He also wanted to be a lighthouse, so don't ask why.",
   again: ["Back again? I was just shredding something unrelated.", "Grist has written his own speech. I've eaten it.", "Honest work is always there if this fails. So let's not fail.", "I promised Grist he'd win. I promised the police something else.", "A good plan has no witnesses. Ours has Grist."],
   done: "Five countries. One idiot. All mine. Shall we do it again, but cleaner?",
@@ -93,20 +93,22 @@ const KALO = {
   hunt: "Work for the reporter? Two-faced, sneaky, disloyal. I'm so proud of you.",
   how: "You'd like instructions? For crime? Adorable.",
   mute: "Music covers the sound of shredding.",
-  level: { easy: "Easy. For those who fear prison.", normal: "Normal. The usual amount of lawyers.", hard: "Hard. I'll pack a bag, just in case." },
-  tips: {
-    start: "Start with the pale districts. They're nearly ours and don't know it yet.",
-    doubt: "One more toaster and we're all in prison. Stop helping.",
-    ahead: "We're winning. Now do as little as possible. It worked for Grist's whole career.",
-    broke: "We're out of money. I suppose we could try being liked.",
-    nell: "Nell is in {p}, right next to our evidence. Do try to look innocent.",
-    late: "Nearly there. Anything clumsy now will be remembered fondly in court.",
-    usual: "Small wins in many places. Big wins look like crimes, mostly because they are."
-  },
-  won: "Elected, and nobody is in prison. I hardly recognise us.",
-  perfect: "Not a single fingerprint. I almost feel honest.",
-  thrown: "Thrown out. I blame the intern, and I'd like that in writing.",
-  lost: "We lost fairly. I've never been so ashamed."
+  level: { easy: "Easy. For those who fear prison.", normal: "Normal. The usual amount of lawyers.", hard: "Hard. I'll pack a bag, just in case." }
+};
+
+// What the others say to you during a campaign: who is talking, then the line
+const TALK = {
+  start: ["grist", "The pale ones nearly like me, Adder! Start there. I've drawn hearts on them."],
+  doubt: ["grist", "Adder, two men in suits asked me how many toasters I own. Maybe we should stop?"],
+  ahead: ["grist", "We're winning, Adder! Should I give a speech? No? That's what everybody says."],
+  broke: ["grist", "The money's gone, Adder. Could people like me for free?"],
+  nell: ["nell", "Lovely place, {p}. Somebody left a lot of envelopes here. Yours, Adder?"],
+  late: ["grist", "Nearly there, Adder. Don't do anything silly now. That's my job."],
+  usual: ["grist", "Why can't I win everywhere, Adder? Oh. Because it would look funny."],
+  won: ["nell", "Congratulations, Adder. I'll be reading every single receipt."],
+  perfect: ["nell", "I can't prove a thing, Adder. Not one thing. I'll be watching you."],
+  thrown: ["nell", "Front page tomorrow, Adder. I've kept you a copy."],
+  lost: ["grist", "We lost, Adder? But I voted twice!"]
 };
 
 const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator" };

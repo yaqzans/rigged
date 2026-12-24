@@ -16,7 +16,7 @@ function menu() {
   const main = saved ? ['id="resume"', "Continue in " + COUNTRIES[saved.country].name] : ['id="play"', first ? "Get him elected" : "Play " + COUNTRIES[nextup || IDS[0]].name];
   const focus = keepfocus();
   app.className = "menu"; app.innerHTML = `<h1 class="unseen">Rigged</h1>` + room(innerWidth < 900, main, here);
-  const line = first ? KALO.first : all ? KALO.done : KALO.again[Math.floor(Math.random() * KALO.again.length)];
+  const line = first ? ADDER.first : all ? ADDER.done : ADDER.again[Math.floor(Math.random() * ADDER.again.length)];
   const say = t => { $("speech").textContent = t; }; say(line);
   const press = (b, act, remark) => {
     b.addEventListener("click", act);
@@ -25,13 +25,13 @@ function menu() {
   };
   const on = (id, act, remark) => { const b = $(id); if (b) press(b, act, remark); };
   on("play", () => campaign(nextup || IDS[0], save.level)); on("resume", () => resume(saved));
-  on("how", howto, KALO.how); on("daily", () => campaign(...todays(), today()), KALO.daily); on("hunt", newcase, KALO.hunt);
-  on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, KALO.mute);
+  on("how", howto, ADDER.how); on("daily", () => campaign(...todays(), today()), ADDER.daily); on("hunt", newcase, ADDER.hunt);
+  on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, ADDER.mute);
   const redo = () => { const y = scrollY; menu(); scrollTo(0, y); };
-  app.querySelectorAll("[data-level]").forEach(b => press(b, () => { save.level = b.dataset.level; keep(); sound("tap"); redo(); }, KALO.level[b.dataset.level]));
+  app.querySelectorAll("[data-level]").forEach(b => press(b, () => { save.level = b.dataset.level; keep(); sound("tap"); redo(); }, ADDER.level[b.dataset.level]));
   app.querySelectorAll("[data-land]").forEach(b => {
-    const c = b.dataset.land, shut = KALO.shut.replace("{p}", COUNTRIES[IDS[IDS.indexOf(c) - 1]]?.name);
-    if (unlocked(c)) press(b, () => campaign(c, save.level), KALO.land[c]);
+    const c = b.dataset.land, shut = ADDER.shut.replace("{p}", COUNTRIES[IDS[IDS.indexOf(c) - 1]]?.name);
+    if (unlocked(c)) press(b, () => campaign(c, save.level), ADDER.land[c]);
     else press(b, () => { say(shut); sound("bad"); b.classList.remove("no"); b.getBBox(); b.classList.add("no"); }, shut);
   });
   focus();
@@ -46,7 +46,7 @@ function resume(state) {
 
 function howto() {
   show(`<div class="how"><h2>How to play</h2>
-    <div class="step"><div class="who">${kalo("smug")}</div><p><b>You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
+    <div class="step"><div class="who">${grist("smug")}</div><p><b>You are Adder. You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
     <div class="step"><div class="who">${nell()}</div><p><b>Don't get caught.</b> Everything dirty leaves evidence, shown as red dots. Nell Quill visits a different district each week. Cheat where she is and it counts double.</p></div>
     <div class="step"><div class="who">${lind()}</div><p><b>Win by a little.</b> After the count, investigators add up the doubt: results that beat the polls, strange turnout, witnesses, paperwork. At 100, your win is thrown out.</p></div>
     <button type="button" class="go" id="ok">Got it</button></div>`, () => {});

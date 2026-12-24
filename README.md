@@ -12,7 +12,7 @@ Free, on a phone or a computer. Nothing to install, no account.</p>
 
 ## What it is
 
-You are **Kalo Adder**. You fix elections, and people say you're a snake. Your client is **Bolo Grist**, who wants to be
+You are **Adder**. You fix elections, and nobody has ever got a good picture of you. Your client is **Bolo Grist**, who wants to be
 president. Nobody likes him, and his rival **Ada Lind** is good at everything.
 
 You have seven weeks. Buying votes and moving borders makes winning easy. Then the investigators ask how he did it, and

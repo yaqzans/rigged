@@ -14,19 +14,20 @@ function campaign(country, level, seed = Math.floor(Math.random() * 1e8), today 
   report(pickline("start"));
   const c = COUNTRIES[country], w = COUNTRY[country];
   drawgame();
-  const job = () => show(`<div class="brief"><div class="who">${kalo("smug")}</div><div><p class="kick">${today ? "Today's challenge" : "Your next job"}</p><h2>${c.name}</h2><p class="law">${w.law}.</p><p>${w.twist}</p>
+  const job = () => show(`<div class="brief"><div class="who">${grist("smug")}</div><div><p class="kick">${today ? "Today's challenge" : "Your next job"}</p><h2>${c.name}</h2><p class="law">${w.law}.</p><p>${w.twist}</p>
     ${newtricks(country)}<button type="button" class="go" id="ok">Start the campaign</button></div></div>`, () => {});
   const start = () => { job(); $("ok").onclick = () => { hide(); sound("stamp"); }; };
-  if (save.seen.kalo) return start();
+  if (save.seen.adder) return start();
   // the very first time, say who you are
-  show(`<div class="brief"><div class="who">${kalo("smug")}</div><div><p class="kick">You are</p><h2>Kalo Adder</h2><p class="law">You fix elections.</p><p>Kalo means black, and the rest means snake. People say it suits you. You say that's unfair to snakes.</p><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><button type="button" class="go" id="ok">Take the job</button></div></div>`, () => {});
-  $("ok").onclick = () => { save.seen.kalo = true; keep(); sound("stamp"); start(); };
+  show(`<div class="calling"><p class="kick">You are</p><div class="bizcard"><b>Adder</b><span>Elections, fixed</span><small>No photographs, please</small></div><p>Nobody has ever got a good picture of you, and you'd like to keep it that way.</p><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><button type="button" class="go" id="ok">Take the job</button></div>`, () => {});
+  $("ok").onclick = () => { save.seen.adder = true; keep(); sound("stamp"); start(); };
 }
-// a word of advice, picked by how things are going
+// somebody always has something to say, and it's usually a hint
+const PEOPLE = { grist, nell };
+const says = (k, look) => { const [who, line] = TALK[k]; return `<div class="advice"><div class="who">${PEOPLE[who](look)}</div><p>${line.replace("{p}", s.places[s.nell]?.name)}</p></div>`; };
 function tip() {
-  const t = KALO.tips, near = s.nell >= 0 && trail(s.places[s.nell]) >= 4;
-  const key = doubt(s).total > s.limit * 0.85 ? "doubt" : near ? "nell" : s.week === 1 ? "start" : s.money < 5 ? "broke" : enough(s, tally(s)) ? "ahead" : s.week >= 6 ? "late" : "usual";
-  return t[key].replace("{p}", near ? s.places[s.nell].name : "");
+  const d = doubt(s).total, near = s.nell >= 0 && trail(s.places[s.nell]) >= 4;
+  return says(d > s.limit * 0.85 ? "doubt" : near ? "nell" : s.week === 1 ? "start" : s.money < 5 ? "broke" : enough(s, tally(s)) ? "ahead" : s.week >= 6 ? "late" : "usual", mood());
 }
 const newtricks = country => {
   const k = IDS.indexOf(country), old = IDS.slice(0, k).flatMap(c => COUNTRIES[c].tricks), fresh = COUNTRIES[country].tricks.filter(t => !old.includes(t));
@@ -161,7 +162,7 @@ function sidepanel() {
   if (s.phase === "campaign") {
     const country = own.filter(t => TRICKS[t].where === "country"), r = p && now(s, p);
     const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2><p class="sub">${p.kind[0].toUpperCase() + p.kind.slice(1)} with ${p.voters},000 voters${land(s).law === "points" ? `, worth ${plural(POINTS[p.kind], "point")}` : ""}${land(s).weight ? `, ${Math.round(GRADUATES[p.kind] * 100)}% graduates` : ""}. The polls say ${pc(p.poll)}. Turnout: ${pc(r.turnout)}, last time ${pc(p.turnout)}.</p>${own.filter(t => TRICKS[t].where === "district").map(t => trickbutton(t, chosen)).join("")}</div>`
-      : `<div class="here empty"><div class="advice"><div class="who">${kalo(doubt(s).total > s.limit * 0.85 ? "worry" : "smug")}</div><p>${tip()}</p></div><p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
+      : `<div class="here empty">${tip()}<p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
     return here + `<div class="country"><h3>Whole country</h3>${country.map(t => trickbutton(t)).join("")}</div><button type="button" class="go" id="next">${s.week === RULES.weeks ? "Close the campaign" : "End week " + s.week}${s.moves > 0 && !s.dilemma ? ` <small>${plural(s.moves, "move")} left</small>` : ""}</button>`;
   }
   if (s.phase === "night") {
@@ -172,10 +173,9 @@ function sidepanel() {
   return ending();
 }
 
-const says = (look, k) => `<div class="advice"><div class="who">${kalo(look)}</div><p>${KALO[k]}</p></div>`;
 function ending() {
   const w = COUNTRY[s.country], c = COUNTRIES[s.country];
-  if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("worry", "lost")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p></div>` + after(false);
+  if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("lost", "lose")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p></div>` + after(false);
   const list = s.findings.slice(0, heard + 1), last = heard >= s.findings.length, f = s.findings[heard];
   const rows = list.map((x, k) => `<div class="finding ${k === heard ? "now" : ""}"><div><b>${FINDING[x.kind][0]}</b><span>${k === heard ? FINDING[x.kind][1] : x.blamed ? "An intern has been fired for this." : x.denied ? (x.denied === "worked" ? "Denied, and they believed it." : "Denied. That made it worse.") : FINDING[x.kind][1]}</span></div><em>+${Math.round(x.points)}</em></div>`).join("");
   if (!last) return `<h2>You won. Now the investigators</h2>${rows}<div class="answer"><button type="button" class="go" id="next">${heard + 1 === s.findings.length ? "Hear the verdict" : "Next finding"}</button>
@@ -184,7 +184,7 @@ function ending() {
   const ok = inpower(s), n = stars(s);
   return `<div class="over ${ok ? "won" : ""}"><div class="who">${grist(ok ? "win" : "lose")}</div><div class="stamp">${ok ? "Elected" : "Thrown out"}</div>
       <p>${ok ? `Doubt stopped at ${Math.round(proven(s))} of ${s.limit}. ${w.win}` : `Doubt reached ${Math.round(proven(s))}, and ${s.limit} is all it takes. The vote will be held again, without you.`}</p>
-      ${ok ? `<p class="stars" aria-label="${n} of 3 stars">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></p><p class="sub">${n < 3 ? `Keep doubt at ${STARS[n - 1]} or less for ${n + 1} stars.` : "A perfect crime."}</p>${says(n === 3 ? "win" : "smug", n === 3 ? "perfect" : "won")}` : `<p class="sub">What hurt most: ${worst()}.</p>${says("worry", "thrown")}`}</div>` + after(ok) + `<h3>What they found</h3>${rows}`;
+      ${ok ? `<p class="stars" aria-label="${n} of 3 stars">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></p><p class="sub">${n < 3 ? `Keep doubt at ${STARS[n - 1]} or less for ${n + 1} stars.` : "A perfect crime."}</p>${says(n === 3 ? "perfect" : "won", "win")}` : `<p class="sub">What hurt most: ${worst()}.</p>${says("thrown")}`}</div>` + after(ok) + `<h3>What they found</h3>${rows}`;
 }
 const worst = () => { const f = s.findings.slice().sort((a, b) => b.points - a.points)[0]; return FINDING[f.kind][0].replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase()); };
 
