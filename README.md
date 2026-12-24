@@ -1,33 +1,101 @@
-# Rigged
+<p align="center"><img src="icon.svg" width="96" alt="Rigged icon: a ballot with a red cross going into a box"></p>
 
-[![Kalo Adder and his snake at a desk in a shady back room, with five countries pinned to a board](docs/rigged.png)](https://yaqzans.github.io/rigged/)
+<h1 align="center">Rigged</h1>
 
-**[Play it here](https://yaqzans.github.io/rigged/)**, on a phone or a computer. Nothing to install.
+<p align="center">Get a terrible man elected without getting caught.<br>
+A dark comedy about winning elections the wrong way.</p>
 
-You are Kalo Adder. You fix elections, and people say you're a snake. Your client, Bolo Grist, wants to be president, and nobody likes him. You have seven weeks to get him elected. Buy votes, scare people off, move a border, buy a TV station. Winning is easy. The hard part comes after, when the investigators ask how he did it.
+<p align="center"><a href="https://yaqzans.github.io/rigged/"><b>Play it in your browser</b></a><br>
+Free, on a phone or a computer. Nothing to install, no account.</p>
 
-![The map in the middle of a campaign](docs/campaign.png)
+<p align="center"><a href="https://yaqzans.github.io/rigged/"><img src="docs/demo.webp" width="860" alt="Demo: choosing a country in the back room, buying votes, the weekly newspaper, election night, and getting past the investigators"></a></p>
 
-- **Five countries.** Each one counts votes in its own way: by district, by total votes, by points, with graduates counting three times, or with everybody forced to vote. What works in one gets you caught in the next.
-- **Nell Quill.** She's a reporter, she visits a new district every week, and cheating in front of her counts double.
-- **Switch sides.** Work for Nell and find out how somebody else rigged an election.
-- **Send it to a friend.** When you get away with it, copy a link. Your friend gets your election and has to work out what you did.
-- **Daily challenge.** One new map a day, the same for everyone, so you can compare with friends.
+## What it is
 
-All people, countries and ducks are made up.
+You are **Kalo Adder**. You fix elections, and people say you're a snake. Your client is **Bolo Grist**, who wants to be
+president. Nobody likes him, and his rival **Ada Lind** is good at everything.
 
-## How it's made
+You have seven weeks. Buying votes and moving borders makes winning easy. Then the investigators ask how he did it, and
+if there is too much doubt, the result is thrown out. So the best win is a small, boring, believable one.
 
-Plain HTML, CSS and JavaScript, with no build step. Open `index.html` and it runs.
+<p align="center">
+<img src="docs/shots/map.png" width="425" alt="The map in week 2, with one border already moved and the tricks you can use in a district">
+<img src="docs/shots/paper.png" width="425" alt="The Daily Lantern, with a dilemma: Grist has insulted a cow">
+<img src="docs/shots/verdict.png" width="425" alt="The investigators read out what they found, and you can blame the intern or deny everything">
+<img src="docs/shots/case.png" width="425" alt="Working for Nell: a district where the result jumped far above the polls">
+</p>
 
-An election is a starting number and a list of moves, so a whole one fits in a link and plays back exactly the same.
+## How to play
 
-The balance is tested with bots instead of guesses:
+1. **Pick a district** on the map. You get two moves a week, and the palest districts are the closest.
+2. **Choose a trick.** The button says what it wins you, what it costs and how much doubt it adds.
+3. **Watch Nell Quill.** She's a reporter, she visits a new district every week, and cheating in front of her counts double.
+4. **Read the paper.** Most weeks bring a problem with two bad answers.
+5. **Count the votes.** On election night you can still stuff a ballot box or lose a van.
+6. **Face the investigators.** If the doubt stays under 100, he's in. The less doubt, the more stars.
+
+## Five countries, five voting laws
+
+Win one to open the next. What works in one country gets you caught in another.
+
+| Country | How to win | The catch |
+|---|---|---|
+| **Brovenia** | 7 of the 12 districts | Big wins in the wrong places are wasted |
+| **Pellaria** | More than half of all votes | Districts don't matter, so big cities count most |
+| **Voltania** | 13 of 24 points | A city is worth 3 points, a town 2, a farm 1 |
+| **Scholia** | More than half, but graduates count 3 times | Graduates don't like Grist |
+| **Obligia** | 7 of the 12 districts, and everybody must vote | Missing or extra voters stand out |
+
+## More ways to play
+
+- **Work for Nell.** Somebody else rigged an election. Compare the results with the polls and the turnout, ask around, and
+  accuse them before you run out of days.
+- **Send it to a friend.** When you get away with it, copy a link. Your friend gets your exact election and has to work
+  out what you did.
+- **Daily challenge.** One new map a day, the same for everyone.
+- **Easy, Normal and Hard**, with up to three stars for each country.
+
+It works on phones too, and your progress is saved in your browser.
+
+<p align="center">
+<img src="docs/shots/phone-home.png" width="200" alt="The back room on a phone">
+<img src="docs/shots/phone-map.png" width="200" alt="Choosing a trick on a phone">
+<img src="docs/shots/phone-case.png" width="200" alt="Investigating a district on a phone">
+<img src="docs/shots/phone-end.png" width="200" alt="Elected, with three stars">
+</p>
+
+## Run it yourself
+
+Plain HTML, CSS and JavaScript, with no build step and nothing to install. Download the code and open `index.html`.
+
+| | |
+|---|---|
+| `js/engine.js` | The rules: countries, tricks, polls, doubt, dilemmas and links |
+| `js/bot.js` | A bot that rigs elections well. It makes Nell's cases and tests the balance |
+| `js/detective.js` | The rules for working for Nell |
+| `js/words.js` | Every headline, dilemma and remark |
+| `js/art.js`, `js/room.js` | The faces, the maps and the back room, all drawn in code |
+| `js/parts.js` | Saving, sound and other shared pieces |
+| `js/campaign.js`, `js/investigator.js`, `js/menu.js` | The screens |
+| `check/` | The balance tests below |
+
+An election is a starting number and a list of moves, so a whole one fits in a link of about 75 letters and plays back
+exactly the same.
+
+## How it's balanced
+
+Bots play hundreds of elections, so the numbers aren't guesses. With [Node](https://nodejs.org):
 
 ```
-node check/bots.js      # how often different strategies win
-node check/hunt.js scholia   # searches for a strategy that beats the game
-node check/cases.js     # can the investigator's cases be solved?
+node check/bots.js              how often each strategy wins, in every country
+node check/hunt.js scholia      searches for a strategy that beats the game
+node check/cases.js             can Nell's cases be solved?
 ```
 
-On normal, the best strategy I could find wins 6 or 7 times out of 10, no single trick wins alone, and random clicking almost never does.
+On Normal, the best strategies found win 6 or 7 times out of 10. No single trick is enough on its own, an honest campaign
+nearly always loses, and random clicking almost never wins. If you find something that always works, please
+[open an issue](https://github.com/yaqzans/rigged/issues).
+
+## Licence
+
+[MIT](LICENSE). All people, countries and ducks are made up.
