@@ -36,7 +36,7 @@ const newtricks = country => {
   const l = LOCAL[country], meet = `<div class="meetlocal"><div class="who">${CROWD[country]()}</div><p><b>${l.name}</b>, ${l.job}<br>"${l.hi}"</p></div>`;
   return meet + (k && fresh.length ? `<p class="new"><b>New here:</b> ${fresh.map(t => title(t).replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())).join(", ")}.</p>` : "");
 };
-function begin(state, today) { s = state; daily = today; chosen = popped = null; news = []; spoken = {}; paper = null; heard = 0; whispers = []; hide(); scrollTo(0, 0); }
+function begin(state, today) { s = state; daily = today; chosen = popped = null; news = []; spoken = {}; paper = null; heard = 0; whispers = []; reaction = null; hide(); scrollTo(0, 0); }
 
 const store = () => { save.current = { code: pack(s), daily }; keep(); };
 
@@ -48,10 +48,14 @@ function use(t) {
   if (r.caught) report("LANTERN EXCLUSIVE: " + pickline("caught", p), true);
   if (TRICKS[t].group === "local") { const l = LOCAL[s.country]; show(`${meetingroom(s.country, "win")}<div class="talk"><p class="you">${l.ask}</p><p class="them">${l.yes}</p></div><button type="button" class="go" id="ok">${l.bye}</button>`); $("ok").onclick = () => { hide(); sound("stamp"); }; }
   sound(r.caught ? "bad" : t === "rally" ? "tap" : "money");
+  const said = REACT[t]; reaction = said && said[Math.floor(Math.random() * said.length)];
   store(); drawgame();
 }
+let reaction = null;
+const reacted = () => (reaction ? `<div class="advice react"><div class="who">${{ grist, nell, lind }[reaction[0]](reaction[0] === "grist" ? "win" : undefined)}</div><p>${reaction[1]}</p></div>` : "");
 
 function finishweek() {
+  reaction = null;
   const w = s.week, did = news.filter(n => n.when === "Week " + w && !n.big), n = endweek(s), when = "Week " + w;
   const visits = n.home ? pickline("home") : pickline("visit", s.places[n.visits[0]], s.places[n.visits[1]]);
   report(visits, false, when);
@@ -95,8 +99,9 @@ function frontpage(hot) {
     <h2 class="${paper.front ? "huge" : ""}">${paper.main}</h2><div class="lead">${hot ? nell() : s.quiet ? lind() : grist(mood())}<p>${paper.front ? "By Nell Quill. Three pages of evidence, and a very good photo." : hot ? "By Nell Quill, who saw it with her own eyes." : "Mr Grist was unavailable for comment, then available for far too long."}</p></div>
     <div class="cols"><p>${paper.visits}.</p>${paper.small.map(t => `<p>${/[.?!]$/.test(t) ? t : t + "."}</p>`).join("")}</div></div>
     ${s.v > 1 && s.phase === "campaign" ? `<p class="notebook">Nell's notebook: ${notes()} ${paper.front ? "A front page costs you support and a lot of doubt." : s.pages ? `${plural(s.pages, "page")} about you. ${MORE.pages} make a front page.` : "Nothing about you. Yet."}</p>` : ""}
-    <button type="button" class="go" id="ok">${d ? (d === "riot" ? "Do something" : MEETING[d] ? (d === "nell" ? "Nell is at the door" : "Somebody wants to see you") : "Grist needs you") : s.phase === "night" ? "Go to election night" : "Start week " + s.week}</button>`);
+    <button type="button" class="pick turn" id="turn"><b>Page 2</b><span>${ARTICLES[(s.seed * 3 + s.week * 3) % ARTICLES.length][0]}</span></button><button type="button" class="go" id="ok">${d ? (d === "riot" ? "Do something" : MEETING[d] ? (d === "nell" ? "Nell is at the door" : "Somebody wants to see you") : "Grist needs you") : s.phase === "night" ? "Go to election night" : "Start week " + s.week}</button>`);
   sound(hot ? "bad" : "tap");
+  $("turn").onclick = () => pagetwo(() => frontpage(hot));
   if (d) $("ok").onclick = meeting;
   else $("ok").onclick = () => { hide(); sound("stamp"); if (s.phase === "night") report(pickline("night")); drawgame(); };
 }
@@ -111,6 +116,16 @@ function decide(k) {
 }
 
 const fill = t => groupname(t).replace(/\{p\}/g, s.places[s.riot]?.name || "");
+// page 2 of the paper: an article, three people in the street, and the small print
+const fromweek = (list, k) => list[(s.seed + (s.week + k) * 5) % list.length];
+function pagetwo(back) {
+  const [h, one, two] = ARTICLES[(s.seed * 3 + s.week * 3) % ARTICLES.length], v = s.riots && s.week % 2 ? VOICES[5] : fromweek(VOICES, 1), n = s.seed + s.week * 3;
+  show(`<div class="lantern pagetwo"><p class="date"><span>Page 2</span><span>The Daily Lantern</span><span>Still one duck</span></p><h2>${h}</h2><p class="body">${one}</p><p class="body">${two}</p>
+    <div class="voices"><h3>We asked three people: ${groupname(v[0])}</h3>${v.slice(1).map((x, i) => `<div><i>${VOTERFACE(n + i * 3)}</i><p>${groupname(x)}</p></div>`).join("")}</div>
+    <div class="small"><p><b>Correction.</b> ${groupname(fromweek(CORRECTIONS, 2))}</p><p><b>For sale.</b> ${fromweek(ADVERTS, 3)}</p></div></div>
+    <button type="button" class="go" id="ok">Back to page 1</button>`);
+  sound("tap"); $("ok").onclick = back;
+}
 // in public Grist does the waving. The deals happen across a table at night, so his hands stay clean
 function meeting() {
   const d = s.dilemma, w = DILEMMA[d], m = MEETING[d] && MEETING[d].slice(), here = IDS.indexOf(s.country), paid = s.paid;
@@ -210,7 +225,8 @@ function cells() {
   const camp = s.phase === "campaign";
   return s.places.map(p => {
     const known = camp || s.counted.includes(p.id), r = known && !camp ? p.result : now(s, p);
-    return { name: p.name, kind: p.kind, share: r.share, wait: !known, pop: popped === p.id, text: (known ? "" : "~") + pc(r.share), dots: s.phase === "investigation" ? "" : dots(trail(p)),
+    const small = s.phase === "investigation" ? [] : [p.fear ? "smoke" : p.buys ? "toaster" : null, p.kind === "farm" ? "cow" : p.kind === "city" ? "car" : null].filter(Boolean);
+    return { name: p.name, kind: p.kind, share: r.share, small, wait: !known, pop: popped === p.id, text: (known ? "" : "~") + pc(r.share), dots: s.phase === "investigation" ? "" : dots(trail(p)),
       label: `${p.name}, ${p.kind}, ${known ? "" : "about "}${pc(r.share)} for Grist${s.nell === p.id && camp ? ", Nell is here" : ""}` };
   });
 }
@@ -255,8 +271,8 @@ function sidepanel() {
   const p = chosen === null ? null : s.places[chosen], own = tricksof(s);
   if (s.phase === "campaign") {
     const country = own.filter(t => TRICKS[t].where === "country"), r = p && now(s, p);
-    const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2><p class="sub">${p.kind[0].toUpperCase() + p.kind.slice(1)} with ${p.voters},000 voters${land(s).law === "points" ? `, worth ${plural(POINTS[p.kind], "point")}` : ""}${land(s).weight ? `, ${Math.round(GRADUATES[p.kind] * 100)}% graduates` : ""}. The polls say ${pc(p.poll)}. Turnout: ${pc(r.turnout)}, last time ${pc(p.turnout)}.</p>${own.filter(t => TRICKS[t].where === "district").map(t => trickbutton(t, chosen)).join("")}</div>`
-      : `<div class="here empty">${tip()}<p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
+    const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2><p class="sub">${p.kind[0].toUpperCase() + p.kind.slice(1)} with ${p.voters},000 voters${land(s).law === "points" ? `, worth ${plural(POINTS[p.kind], "point")}` : ""}${land(s).weight ? `, ${Math.round(GRADUATES[p.kind] * 100)}% graduates` : ""}. The polls say ${pc(p.poll)}. Turnout: ${pc(r.turnout)}, last time ${pc(p.turnout)}.</p>${reacted() || `<div class="voter"><i>${VOTERFACE(s.seed + p.id * 5)}</i><p>"${groupname(VOTERS[(s.seed + p.id * 11 + s.week * 7) % VOTERS.length])}"</p></div>`}${own.filter(t => TRICKS[t].where === "district").map(t => trickbutton(t, chosen)).join("")}</div>`
+      : `<div class="here empty">${reacted() || tip()}<p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
     return here + `<div class="country">${drawers(country)}</div><button type="button" class="go" id="next">${s.week === RULES.weeks ? "Close the campaign" : "End week " + s.week}${s.moves > 0 && !s.dilemma ? ` <small>${plural(s.moves, "move")} left</small>` : ""}</button>`;
   }
   if (s.phase === "night") {
@@ -267,11 +283,31 @@ function sidepanel() {
   return ending();
 }
 
+// caught, or beaten: you still get to choose how it ends
+const fates = () => (s.won ? CAUGHT : BEATEN);
+function fatechoices() {
+  const list = Object.entries(fates()).filter(([, f]) => !f.if || f.if(s));
+  return `<div class="fates"><h3>${s.won ? "They have you in a small room. What do you do?" : "And now?"}</h3>${list.map(([id, f]) => `<button type="button" class="pick" data-fate="${id}"><b>${groupname(f.pick)}</b><span>${f.hint}${save.ends[id] ? ". You know how this ends" : ""}</span></button>`).join("")}</div>`;
+}
+function fate(id) {
+  const f = fates()[id], dead = f.dead, face = { inspector, grist, nell };
+  const page = (picture, talk, rest) => show(`${picture}${talk.length ? `<div class="talk">${talk.map(([who, line]) => `<p class="${who}">${groupname(line)}</p>`).join("")}</div>` : ""}${rest}`);
+  const last = () => {
+    s.fate = id; save.ends[id] = 1; keep(); if (Object.keys(save.ends).length >= 8) hear("endings");
+    page(FATE[dead ? "dead" : id](), [], `<div class="stamp">${f.end}</div>${f.text.map(x => `<p>${groupname(x)}</p>`).join("")}${f.after ? `<div class="advice"><div class="who">${grist("win")}</div><p>${f.after}</p></div>` : ""}<button type="button" class="go" id="ok">${dead ? "Rest in peace, Adder" : "The end"}</button>`);
+    sound(dead ? "bad" : "stamp"); $("sheet").classList.add("fatal");
+    $("ok").onclick = () => { $("sheet").classList.remove("fatal"); hide(); drawgame(); };
+  };
+  if (!s.won) return last();
+  page(FATE.caught(), [["you", f.say], [f.they[0] === "grist" ? "them" : "them", f.they[1]]], `<button type="button" class="go" id="ok">${dead ? "Sleep well" : "Go on"}</button>`);
+  sound("tap"); $("ok").onclick = last;
+}
+const fated = () => { const f = fates()[s.fate]; return `<div class="laws"><b>${f.end}</b>${f.text.map(x => `<p>${groupname(x)}</p>`).join("")}</div><button type="button" class="pick" id="refate"><b>Choose differently</b><span>${Object.keys(save.ends).length} of ${Object.keys(CAUGHT).length + Object.keys(BEATEN).length} endings seen</span></button>`; };
 function ending() {
   const w = COUNTRY[s.country], c = COUNTRIES[s.country];
   const l = LOCAL[s.country], local = ok => `<div class="advice"><div class="who">${CROWD[s.country]()}</div><p>${ok ? l.won : l.lost}</p></div>`;
   if (s.ruined) return `<div class="over"><div class="who">${grist("win")}</div><div class="stamp">Nothing left</div>${says("ruined", "win")}<p>The country got so angry that it caught fire. There's no election, no result, and no country. Everybody agrees that it was the others.</p><p>${UN[4]}</p></div>` + after(false);
-  if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("lost", "lose")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p>${local(false)}</div>` + after(false);
+  if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("lost", "lose")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p>${local(false)}${s.fate ? fated() : fatechoices()}${later(false)}</div>` + after(false);
   const list = s.findings.slice(0, heard + 1), last = heard >= s.findings.length, f = s.findings[heard];
   const rows = list.map((x, k) => `<div class="finding ${k === heard ? "now" : ""}"><div><b>${FINDING[x.kind][0]}</b><span>${k === heard ? FINDING[x.kind][1] : x.blamed ? "An intern has been fired for this." : x.denied ? (x.denied === "worked" ? "Denied, and they believed it." : "Denied. That made it worse.") : FINDING[x.kind][1]}</span></div><em>+${Math.round(x.points)}</em></div>`).join("");
   if (!last) return `<h2>You won. Now the investigators</h2>${rows}<div class="advice"><div class="who">${adder(proven(s, heard + 1) > s.limit * 0.75 ? "calm" : "smug")}</div><p>${FINDING[f.kind][2]}.</p></div><div class="answer"><button type="button" class="go" id="next">${heard + 1 === s.findings.length ? "Hear the verdict" : "Next finding"}</button>
@@ -280,10 +316,15 @@ function ending() {
   const ok = inpower(s), n = stars(s);
   return `<div class="over ${ok ? "won" : ""}"><div class="who">${grist(ok ? "win" : "lose")}</div><div class="stamp">${ok ? "Elected" : "Thrown out"}</div>
       <p>${ok ? `Doubt stopped at ${Math.round(proven(s))} of ${s.limit}. ${w.win}` : `Doubt reached ${Math.round(proven(s))}, and ${s.limit} is all it takes. The vote will be held again, without you.`}</p>
-      ${ok ? `<p class="stars" aria-label="${n} of 3 stars">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></p><p class="sub">${n < 3 ? `Keep doubt at ${STARS[n - 1]} or less for ${n + 1} stars.` : "A perfect crime."}</p>${says(n === 3 ? "perfect" : s.puppet ? "puppet" : "won", "win")}${local(true)}${newlaws()}` : `<p class="sub">What hurt most: ${worst()}.</p>${says("thrown")}`}</div>` + after(ok) + `<h3>What they found</h3>${rows}`;
+      ${ok ? `<p class="stars" aria-label="${n} of 3 stars">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></p><p class="sub">${n < 3 ? `Keep doubt at ${STARS[n - 1]} or less for ${n + 1} stars.` : "A perfect crime."}</p>${says(n === 3 ? "perfect" : s.puppet ? "puppet" : "won", "win")}${local(true)}${newlaws()}${later(true)}` : `<p class="sub">What hurt most: ${worst()}.</p>${s.fate ? fated() : says("thrown") + fatechoices()}`}</div>` + after(ok) + `<h3>What they found</h3>${rows}`;
 }
 const worst = () => { const f = s.findings.slice().sort((a, b) => b.points - a.points)[0]; return FINDING[f.kind][0].replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase()); };
 
+function later(ok) {
+  const done = { scapegoat: s.used.scapegoat, puppet: s.puppet, law: s.used.law, riots: s.riots, coin: s.used.coin, tv: s.tv, merch: s.used.merch, scare: s.places.some(p => p.scared), buy: s.places.some(p => p.buys), redraw: s.redraws, honest: !crimes(s).length };
+  const list = ok ? [...Object.keys(LATER).filter(k => done[k]).slice(0, 3).map(k => LATER[k]), ANYWAY[s.seed % ANYWAY.length]] : [0, 1, 2].map(k => LINDLATER[(s.seed + k) % LINDLATER.length]);
+  return `<div class="laws later"><b>One year later</b>${list.map(x => `<p>${groupname(x).replace(/\{c\}/g, COUNTRIES[s.country].name)}</p>`).join("")}</div>`;
+}
 // what the country gets out of it
 function newlaws() {
   const here = IDS.indexOf(s.country), list = [...SOLDLAWS.slice(here % 2, here % 2 + (s.used.law || 0)), ...(s.obeyed > 0 ? [ORDERS[here][1]] : []), ...(s.obeyed > 1 ? [OFFICES[here][1]] : [])];
@@ -298,25 +339,47 @@ function after(ok) {
 }
 
 let unsays = null;
+// things that swim, float and fly past. They keep their place when the page is drawn again
+const LIVE = [["duck", 70, "low", 1], ["boat", 95, "high", 1], ["blimp", 80, "sky", 1], ["bottle", 120, "low", 1], ["periscope", 60, "low", 0], ["ufo", 150, "sky", 0]];
+function life() {
+  const now = Date.now() / 1000, ufo = s.seed % 6 === 0 && s.week >= 4;
+  return LIVE.filter(([k, , , always]) => always || (k === "periscope" && s.puppet) || (k === "ufo" && ufo)).map(([k, long, lane], i) => `<button type="button" class="alive ${lane} ${k}" data-poke="${k}" aria-label="${k}" style="animation-duration:${long}s;animation-delay:-${(now + s.seed % 97 + i * 31) % long}s">${typeof LIFE[k] === "function" ? LIFE[k]() : LIFE[k]}</button>`).join("");
+}
+function ticker() {
+  if (!s.tv || s.phase === "investigation") return "";
+  const line = [0, 1, 2, 3, 4].map(k => TICKER[(s.seed + s.week + k * 5) % TICKER.length]).join(" &nbsp; • &nbsp; ");
+  return `<div class="ticker" aria-hidden="true"><b>CHANNEL 5</b><p><span style="animation-delay:-${(Date.now() / 1000) % 60}s">${line} &nbsp; • &nbsp; ${line} &nbsp; • &nbsp; </span></p></div>`;
+}
+// now and then somebody says something
+setInterval(() => {
+  const sea = $("sea"); if (!sea || document.hidden || !$("overlay").hidden || !app.classList.contains("campaign") || sea.querySelector(".mutter")) return;
+  const p = s.places[Math.floor(Math.random() * 12)], pool = [...CHATTER.any, ...CHATTER[p.kind], ...CHATTER[p.kind], ...(p.buys ? [...CHATTER.bought, ...CHATTER.bought, ...CHATTER.bought] : []), ...(p.scared ? CHATTER.scared : []), ...(p.fear ? [...CHATTER.riot, ...CHATTER.riot, ...CHATTER.riot, ...CHATTER.riot] : []), ...(s.anger > 30 ? CHATTER.angry : [])];
+  const shapehere = shapes[s.seed + "" + narrow()], [x, y] = shapehere.middle(p.id), b = document.createElement("p");
+  b.className = "mutter"; b.setAttribute("aria-hidden", "true"); b.textContent = pool[Math.floor(Math.random() * pool.length)];
+  b.style.left = Math.min(narrow() ? 70 : 84, Math.max(narrow() ? 30 : 16, (100 * x) / shapehere.box[0])) + "%"; b.style.top = (100 * (y - (narrow() ? 78 : 58))) / shapehere.box[1] + "%";
+  sea.append(b); setTimeout(() => b.remove(), 4200);
+}, 6500);
 function drawgame() {
   const camp = s.phase === "campaign", over = s.phase === "investigation", focus = keepfocus();
   app.className = "game " + s.phase + (chosen !== null ? " picked" : "");
   app.innerHTML = `<header><button type="button" class="back" id="menu">Menu</button><div class="title"><b>${COUNTRIES[s.country].name}</b><span>${COUNTRY[s.country].law}</span></div>
       <div class="facts"><p><span>${camp ? "Week" : "Counted"}</span><b>${camp ? s.week + " of " + RULES.weeks : s.counted.length + " of 12"}</b></p>${camp ? `<p><span>Moves</span><b class="moves">${"●".repeat(Math.max(0, s.moves))}<i>${"●".repeat(Math.max(0, (s.v > 1 ? MORE.moves : RULES.moves) - s.moves))}</i></b></p>` : ""}<p><span>Money</span><b>${s.money}k</b></p>${fullbutton()}</div>
       ${doubtbar()}</header>
-    <main><section class="left">${s.ruined ? "" : progress()}${feelings()}<div class="sea" id="sea">${mapsvg(s.seed, s.borders, cells(), chosen)}${camp && s.nell >= 0 ? `<div class="pin" id="pin" title="Nell Quill is here">${nell()}</div>` : ""}${s.v > 1 && !over ? `<button type="button" class="unman" id="un" aria-label="The UN observer">${observer()}</button>${unsays ? `<p class="unsays">${unsays}</p>` : ""}` : ""}</div>
+    <main><section class="left">${s.ruined ? "" : progress()}${feelings()}<div class="sea" id="sea">${mapsvg(s.seed, s.borders, cells(), chosen)}${camp && s.nell >= 0 ? `<div class="pin" id="pin" title="Nell Quill is here">${nell()}</div>` : ""}${s.v > 1 && !over ? `<button type="button" class="unman" id="un" aria-label="The UN observer">${observer()}</button>` : ""}${over ? "" : life()}${unsays ? `<p class="unsays">${unsays}</p>` : ""}</div>${ticker()}
       <p class="key"><i class="us"></i>Grist <i class="them"></i>Lind${camp ? ` <em>●</em>evidence <b>${nell()}</b>Nell, the reporter` : over ? "" : ` <i class="un"></i>not counted`}</p>
       <div class="feed"><h3>The Daily Lantern</h3><ol>${news.slice(0, 40).map(n => `<li class="${n.big ? "big" : ""}"><small>${n.when}</small>${n.text}</li>`).join("")}</ol></div></section>
       <section class="side" id="side">${sidepanel()}</section></main>`;
-  onmap($("sea"), i => { if (over || (s.phase === "night" && s.counted.includes(i))) return; chosen = chosen === i ? null : i; save.seen.tip = true; sound("tap"); drawgame(); });
+  onmap($("sea"), i => { if (over || (s.phase === "night" && s.counted.includes(i))) return; chosen = chosen === i ? null : i; reaction = null; save.seen.tip = true; sound("tap"); drawgame(); });
   follow(); focus(); fullwire();
-  if ($("un")) $("un").onclick = e => { e.stopPropagation(); unsays = UN[s.watched = (s.watched ?? -1) + 1] || "The UN has run out of words. It is still watching."; sound("tap"); drawgame(); };
+  if ($("un")) $("un").onclick = e => { e.stopPropagation(); unsays = poked("un"); sound("tap"); drawgame(); };
+  $("sea").querySelectorAll("[data-poke]").forEach(b => { b.onclick = e => { e.stopPropagation(); unsays = poked(b.dataset.poke); sound("tap"); drawgame(); }; });
   unsays = null;
   const pin = $("pin"); if (pin) { const [x, y] = pinplace(s.seed, s.nell); pin.style.left = x + "%"; pin.style.top = y + "%"; }
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   $("side").querySelectorAll("[data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; sound("tap"); drawgame(); }; });
   $("side").querySelectorAll("[data-trick]").forEach(b => { b.onclick = () => use(b.dataset.trick); });
   $("side").querySelectorAll("[data-favour]").forEach(b => { b.onclick = () => { const who = b.dataset.favour; callin(s, who); report(FAVOUR[who][0] + " returns a favour"); sound("money"); store(); drawgame(); }; });
+  $("side").querySelectorAll("[data-fate]").forEach(b => { b.onclick = () => fate(b.dataset.fate); }); on("refate", () => { s.fate = null; drawgame(); });
   on("menu", menu); on("home", menu); on("unpick", () => { chosen = null; drawgame(); });
   on("next", () => { if (camp) finishweek(); else if (!over) count(); else { heard++; if (heard >= s.findings.length) { finish(); sound("stamp"); setTimeout(() => sound(inpower(s) ? "win" : "lose"), 250); } else sound("count"); drawgame(); } });
   on("blame", () => { blame(s, heard); sound("money"); heardnow(); });

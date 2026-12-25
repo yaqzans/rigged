@@ -16,6 +16,7 @@ const RULES = {
 
 // The game grew. Elections made before that still follow the first rules (v = 1), so old links keep working.
 // Version 3 only adds an invitation you can turn down: before that, Murkovia always had a video.
+// Version 4 only adds more things that can happen in a week.
 // money: a week's income. pages: how many Nell needs for a front page. calm: anger that fades in a week
 const MORE = { moves: 3, income: 5, pages: 3, expose: 10, page: 2, calm: 4, riot: 50, fear: 0.05, ruin: 100 };
 
@@ -154,7 +155,7 @@ const enough = (s, n) => (land(s).law === "total" || land(s).law === "graduates"
 
 const near = (a, b) => a !== b && Math.abs((a % 4) - (b % 4)) + Math.abs((a >> 2) - (b >> 2)) === 1;
 
-function newgame(country, level, seed, v = 3) {
+function newgame(country, level, seed, v = 4) {
   const chance = dice(seed), c = COUNTRIES[country];
   const names = Object.fromEntries(Object.entries(PLACES).map(([k, l]) => [k, chance.shuffle(l.slice())]));
   const s = {
@@ -322,6 +323,14 @@ const MOREDILEMMAS = {
   podcast:  [{ support: 0.006, city: -0.012, anger: 6 }, {}],
   golf:     [{ moves: -1, money: 9 }, { support: -0.003 }],
   minority: [{ anger: -16, support: -0.004 }, { anger: 9, farm: 0.008 }],
+  river:    [{ money: 6, support: -0.004 }, { money: -5, support: 0.007 }],
+  nurses:   [{ support: -0.004 }, { money: -8, support: 0.009 }],
+  book:     [{ farm: 0.008, city: -0.005, anger: 6 }, { city: 0.006, farm: -0.004 }],
+  statue:   [{ farm: 0.006, anger: 5 }, { city: 0.006, anger: 5 }],
+  bank:     [{ money: 13, support: -0.007 }, { money: -8, support: 0.01 }],
+  machine:  [{ moves: 1, support: -0.004 }, { money: -3, support: 0.003 }],
+  rent:     [{ money: -9, support: 0.01 }, { money: -2, fake: 0.01, papers: 3 }],
+  video:    [{ support: -0.004, anger: -5 }, { farm: 0.004, anger: 5, papers: 2 }],
   // these come when something makes them come
   offer:    [{ money: 28, abroad: 7, set: "puppet" }, { support: 0.003, set: "refused" }],
   island:   [{ money: 14, set: "went" }, { support: -0.002, set: "stayed" }],
@@ -331,7 +340,7 @@ const MOREDILEMMAS = {
   nell:     [{ papers: 3 }, { pages: -1, anger: 6, money: -4 }],
   riot:     [{ support: 0.007, anger: 7, papers: 2 }, { farm: 0.012, town: 0.007, city: -0.01, anger: 11 }, { anger: -24, support: -0.003 }]
 };
-const POOL = ["un", "pac", "podcast", "golf"];
+const POOL = ["un", "pac", "podcast", "golf"], POOL4 = ["river", "nurses", "book", "statue", "bank", "machine", "rent", "video"];
 // a third answer that can go either way
 const GAMBLE = {
   island: { luck: 0.5, good: { money: 14, set: "stayed" }, bad: { money: 14, set: "went" } },
@@ -463,7 +472,7 @@ function endweek(s) {
     s.order = s.places.slice().sort((a, b) => a.voters - b.voters).map(p => p.id);
   } else {
     publish(s);
-    const pool = s.v > 1 ? [...Object.keys(DILEMMAS), ...POOL, ...(s.used.scapegoat ? ["minority"] : [])] : Object.keys(DILEMMAS);
+    const pool = s.v > 1 ? [...Object.keys(DILEMMAS), ...POOL, ...(s.v > 3 ? POOL4 : []), ...(s.used.scapegoat ? ["minority"] : [])] : Object.keys(DILEMMAS);
     const left = pool.filter(k => !s.had.includes(k)), k = s.chance.pick(left), due = s.v > 1 && coming(s);
     if (due) { s.dilemma = due; s.had.push(due); }
     else if (s.chance() < RULES.dilemma) { s.dilemma = k; s.had.push(k); }

@@ -58,7 +58,7 @@ const HEADLINES = {
   front: ["WHO PAID FOR ALL THIS?", "WE COUNTED THE TOASTERS", "HE SAID HE DIDN'T. HERE HE IS DOING IT", "THREE PAGES OF THINGS THAT ARE NOT ALLOWED"],
   visit: ["Lind explains her plan in {p} and {q}. Voters ask for a shorter one with a villain", "Lind answers a question in {p}. Experts call it risky", "Lind tells the truth in {p} and {q}, apologises", "Lind visits {p} and {q}, fixes a bus. 'Boring,' says Channel 5", "Lind remembers everyone's name in {p}, then does it again in {q}"],
   home: ["Lind stays in to prove she is not three owls", "Lind loses week to argument about soup"],
-  quiet: ["Man who hates politics posts about it for nine hours", "Parliament votes to raise its own pay, calls it 'listening'", "Freedom of speech rally removes man who spoke", "Local man against free healthcare raises money for his leg", "Experts warn of danger. Country asks for different experts", "Company shows it cares by changing its logo. Pay stays the same", "Thoughts and prayers run out. New delivery on Thursday", "Poor neighbourhood gets statue of rich man", "Study: people who say 'do your own research' didn't", "Democracy is when everyone gets a say, explains man with the microphone", "Village with one voter and a goose reports record turnout", "Nobody has ever been to Benjamin Island, say 400 people with the same towel", "Benjamin Island guest list published at last. Every name is a black line", "Man on guest list promises to find out who was on guest list", "Local duck wins award", "Weather: some", "Channel 5 asks why people are so angry, after the break and the shouting", "Country with 400 flags on one street wonders where its money went", "Senator against the internet deletes his search history", "Man says he was silenced, on his third TV show this week"],
+  quiet: ["Rich man explains poverty to poor people, for 5k a ticket", "Local man has strong opinion on thing he heard about four minutes ago", "Woman who read the whole report asked to debate man who saw the cover", "Study finds people only believe studies they agree with. Critics don't believe it", "Office worker saves company millions, receives pizza", "Landlord wins award for house he has never been inside", "Homeless man moved out of park, so park can host dinner about homelessness", "Town bans book, then reads it to find out which parts", "Government report on wasted paper runs to 4,000 pages", "Private jet lands just in time for climate meeting", "'Nobody wants to work any more,' says man whose father gave him the company", "Tax is theft, says man driving on road", "Man who wants small government asks it to check what his neighbour is doing", "We must all save, says minister with two kitchens", "Phone company sorry for selling your secrets, sells the apology", "Politician visits flood, stands in deepest part for photo, leaves", "'We must respect the result,' says winner. 'We must check the result,' says loser. They'll swap next time", "Turnout low among people who were at work", "Country ranks first in being proud of its ranking", "'I'm voting for change,' says man, for the ninth time", "Rocket of richest man passes over hospital with no roof", "Bank that lost everything given more, because it needs the practice", "Army buys plane that can't fly, orders two hundred", "Prisons are full, reports prison company happily", "Account called TruePatriot1 turns out to be man in another country", "Child asks why. Room full of adults changes the subject", "Minister resigns in disgrace, starts better job on Monday", "Inquiry into why nothing was done enters its sixth year", "Goose elected to town council. Attendance is up", "Man reads terms and conditions, never seen again", "Man who hates politics posts about it for nine hours", "Parliament votes to raise its own pay, calls it 'listening'", "Freedom of speech rally removes man who spoke", "Local man against free healthcare raises money for his leg", "Experts warn of danger. Country asks for different experts", "Company shows it cares by changing its logo. Pay stays the same", "Thoughts and prayers run out. New delivery on Thursday", "Poor neighbourhood gets statue of rich man", "Study: people who say 'do your own research' didn't", "Democracy is when everyone gets a say, explains man with the microphone", "Village with one voter and a goose reports record turnout", "Nobody has ever been to Benjamin Island, say 400 people with the same towel", "Benjamin Island guest list published at last. Every name is a black line", "Man on guest list promises to find out who was on guest list", "Local duck wins award", "Weather: some", "Channel 5 asks why people are so angry, after the break and the shouting", "Country with 400 flags on one street wonders where its money went", "Senator against the internet deletes his search history", "Man says he was silenced, on his third TV show this week"],
   night: ["The polls have closed. The counting begins, and so does the arguing"],
   win: ["{p} goes to Grist", "{p} chooses Grist, on purpose or otherwise", "Grist takes {p}, and three spoons"],
   lose: ["{p} goes to Lind", "{p} picks Lind", "Lind takes {p}. Grist calls {p} 'not real'"]
@@ -84,6 +84,142 @@ const LOCAL = {
 
 // the United Nations, on the case
 const UN = ["The UN is watching.", "The UN is still watching.", "The UN has leaned forward slightly.", "The UN is concerned.", "The UN is deeply concerned. That's worse than concerned.", "The UN has strengthened its wording.", "The UN sent a man. He is also watching.", "The UN voted on whether to do something. One country said no, so everyone went to lunch.", "The UN has written a report about its report.", "The UN would like you to know that it saw that."];
+
+// ---------- page 2 ----------
+
+const ARTICLES = [
+  ["Man wins argument online, nothing changes", "Otto Plim, 44, defeated a stranger last night after only six hours. Both men are now more sure of what they already thought.", "'I destroyed him,' said Mr Plim, alone in a kitchen. The stranger is eleven, and has gone to bed."],
+  ["Government to fix potholes by renaming them", "From Monday, holes in the road will be called 'surprise features'. The minister says complaints have already fallen, because the form no longer has a box for holes.", "One man has lived in a surprise feature since March. He says the view is getting better."],
+  ["Nurse thanked so much she can nearly pay rent", "Berta Quist, 38, has received four medals, a song and a wave from a helicopter. 'I tried to buy bread with the song,' she said.", "Parliament is deeply moved. It has moved the pay talks to next year."],
+  ["Voters shocked to learn man who always lies was lying", "'He looked right at us,' said one supporter, who also believed him the last nine times. 'I feel betrayed, and I will be voting for him again.'", "Asked what it would take to change her mind, she asked us to leave."],
+  ["Company asks workers what they want, decides against it", "After a survey, a workshop and a day in the woods, the answer was 'more money'. The company has bought a table football.", "It's locked during working hours. It's also locked after working hours."],
+  ["School has no books, excellent new flag", "The flag is eleven metres wide and can be seen from the hospital, which closed. Children salute it each morning, and then share a pencil.", "'You can't teach pride,' said the mayor, cancelling teaching."],
+  ["Family stops speaking over election, forgets who was running", "The Hobbs family has eaten in two separate rooms since spring. 'He knows what he said,' said the mother. He doesn't. Nor does she.", "The dog, who visits both rooms, is leading in the polls."],
+  ["Experts: we did say", "Eleven scientists stood in a flooded car park yesterday and held up a report from 1987. 'It's on page one,' said one of them, from a boat.", "The minister thanked them for their opinion, and asked for a second one from his brother."],
+  ["Poor man defends billionaire who will never know his name", "Emil Drost, 52, spent his lunch break explaining why the owner of nine islands shouldn't pay tax. 'That could be me one day,' said Mr Drost, who shares a sandwich with himself over two days.", "The billionaire was unavailable, but his lawyers would like to know why we asked."],
+  ["Country builds wall, forgets which side it's on", "The wall is nine metres high and has no door. 'That's how you know it works,' shouted the builder, from one of the sides.", "It cost more than the hospital, the school and the bridge it goes through."],
+  ["Town meeting on free speech ends early after somebody spoke", "The organisers had asked for an open and honest discussion. 'Not like that,' they explained later.", "Next week's meeting will be held without people, and is expected to go well."],
+  ["Man gives 1% of his money away, gets 100% of the building named after him", "The new wing will treat people who got ill in his factory. He cut the ribbon himself, and kept the ribbon.", "Forty thousand people paid for the other 99%. Their names are on the tax bill."],
+  ["'I'm being silenced,' says man on every channel", "He has said it on television, on the radio, in his column, and in both of his books. The third book is called 'They Won't Let Me Say This', and is in every shop.", "People who really are being silenced couldn't be reached."],
+  ["Bridge collapses under weight of posters saying it's safe", "Nobody was hurt, as the bridge had been closed since the last poster. 'We did everything we could, except the bridge,' said the council.", "A new poster will go up on Friday."]
+];
+const VOICES = [
+  ["Will you vote?", "Of course. People died for my right to complain.", "No. And then I'll be furious about the result.", "I already have. Four times."],
+  ["Do you trust the news?", "Only the parts I agree with.", "I get mine from my cousin. He gets his from me.", "I don't believe anything, except this one video."],
+  ["Are {g} a problem?", "I've never met one. That's how sneaky they are.", "My doctor is one. He's fine. It's the others.", "I am one. I came to fix your boiler."],
+  ["How is the economy?", "The numbers are up. My fridge is empty. Well done to the numbers.", "I own four houses. It's very hard work, sitting in them.", "I have three jobs, so the jobs part is going well."],
+  ["Should the rich pay more tax?", "No. I might be rich one day. I'm 71.", "Yes. By rich I mean anyone with more than me.", "We'd leave! We already live abroad, but we'd leave more."],
+  ["Is the country divided?", "No. Only the other half says that.", "Yes, and it's my brother's fault.", "We're very united, against each other."],
+  ["What do you like about Grist?", "He says what he thinks. He doesn't think, so it's quick.", "He hates the people I hate.", "He gave me a toaster. Nobody else gave me a toaster."],
+  ["What's wrong with Lind?", "She answers the question. It feels rude.", "She has a plan. That's how it starts.", "I just don't like her. No, I can't explain it. No, it's not that."],
+  ["Should we help other people?", "We should help our own first. No, not those ones.", "I did. I clicked a heart.", "Which ones have oil?"],
+  ["What is freedom?", "Doing what I want, and stopping them from doing what they want.", "Being wrong, loudly.", "I'd have to ask my manager."],
+  ["Was it better before?", "Yes. I was nine, and somebody else paid for everything.", "Yes. We had less, and we were allowed to hit people.", "No. I was there."],
+  ["Who's to blame?", "Not me.", "Him. He said it wasn't him.", "The last lot. And before them, the lot before that. We keep voting for lots."]
+];
+const CORRECTIONS = ["Yesterday we called Mr Grist honest. This was a spelling mistake.", "{G} did not steal the moon. It was behind a cloud.", "Our photo of a big crowd was a different crowd, in a different year, at a different event, about bread.", "We printed 'democrazy'. We've decided to leave it.", "We said both sides have a point. We've checked.", "Mr Grist's charity helps no children. We left out the 'no'.", "We called it a riot. The mayor prefers 'sudden parade'.", "The minister isn't corrupt. He's 'generously advised'.", "We said nobody saw it coming. Eleven people wrote to say that they saw it coming, and told us, twice.", "Last week's correction was correct."];
+const ADVERTS = ["Tired of thinking? Watch Channel 5.", "TOASTERS. Nearly new. One previous election.", "Learn to debate in one lesson: 'So you HATE farms?'", "For sale: moral high ground. Never used.", "Rent a crowd. Cheering included, crying costs extra.", "Lost: one conscience. Answers to 'later'. Please ring B. Grist.", "End of the world shelter. Sea view, for now.", "Very Real University. Your degree is already in the post.", "Freedom caps. Wash separately from the facts.", "Therapist needed for a whole country. Must bring own chair."];
+const VOTERS = ["I vote the way my father did. He was wrong too.", "I'm not political. I just hate everything the others do.", "I did my own research. It was one video.", "Both sides are the same, except the one I hate.", "I want less government, and a new bridge.", "I'd vote, but it always ends with a politician.", "My vote doesn't count. That's why I've sold it twice.", "I'm open-minded, and nobody can change that.", "Somebody should do something. No, not that.", "I believe in free speech. He should lose his job for what he said.", "The news lies. I heard it on the news.", "I'm fine with {g}. I just don't want to see them, hear them or know about them.", "Things were better before. I was nine.", "I support the workers. Where's my delivery?", "He's a liar, but he's our liar.", "I'd vote for a woman. Just never the one who's running.", "Nobody ever gave me anything. My father can confirm that, it's his company.", "If you don't like it here, leave! My son left. I miss him.", "I care about the planet. I flew here to say so.", "I'm not angry! WHO SAYS I'M ANGRY?", "I read the headline. What else is there?", "The system is broken. I'll be voting for it again.", "I've got nothing to hide. Why are you asking?", "I love this country. It's the people I can't stand.", "I don't trust politicians. This one told me not to.", "My cousin lost his job to a machine. He blames {g}.", "We need a strong leader. I can't even choose lunch.", "I'll decide on the day. I decided nine years ago.", "They're all corrupt. Mine is just better at it.", "I'm silent about my views. I have a flag, a cap, a mug and a song.", "Who's Grist? Is he the one with the plan, or the one with the toasters?", "I'd protest, but parking is terrible.", "I pay my taxes. Not all of them.", "The government should stay out of my life, and fix it."];
+
+// what people say right after you did it
+const REACT = {
+  rally: [["grist", "They cheered, Adder! Some of them for free!"], ["grist", "I told them I'm one of them, Adder. Then I had to ask what they do."]],
+  buy: [["grist", "I didn't buy anyone, Adder. I rented them until Sunday."], ["nell", "Funny. The whole street got the same toaster."]],
+  scare: [["grist", "I love voters, Adder. I love them most at home."], ["nell", "Those are very large men for a book club, Adder."]],
+  redraw: [["grist", "I've always lived here, Adder. Since the line moved."], ["lind", "My house is now in three districts, Adder. My kitchen votes for you."]],
+  hush: [["grist", "I'm a very open man, Adder. There's just nothing left to open."]],
+  tv: [["grist", "Finally some fair news, Adder. It agrees with me all day."]],
+  poll: [["grist", "I'm ahead, Adder! I knew it as soon as we wrote it down."]],
+  smear: [["lind", "I returned the book, Adder. I also returned yours. It was from 1994."]],
+  judge: [["grist", "Justice is blind, Adder. But she loves boats."]],
+  bots: [["grist", "A thousand new fans, Adder! They all have the same birthday."]],
+  scandal: [["lind", "It was a spoon, Adder. There's a photo of the spoon."]],
+  frame: [["nell", "You changed my headline, Adder. Apparently I'm a dog on a skateboard."]],
+  scapegoat: [["grist", "I've nothing against them, Adder. I've never met one. That's how I know."], ["lind", "There are eleven of them, Adder. One of them is a baby."]],
+  accuse: [["lind", "You're accusing me of toasters, Adder? You're holding one."]],
+  split: [["grist", "Is soup a drink, Adder? Don't answer. I've already lost two brothers."]],
+  merch: [["grist", "The cap says they can't be bought, Adder. They bought nine."]],
+  dinner: [["grist", "We all agreed that poor people should try harder, Adder. The lobster was cold."]],
+  law: [["grist", "I haven't read it, Adder. It's long, so it must be good."]],
+  coin: [["grist", "It's not money, Adder. It's the future of money. I kept the money."]],
+  charity: [["grist", "I gave until it hurt, Adder. It hurt somebody else."]]
+};
+
+// people mutter. Short things, for little bubbles over the map
+const CHATTER = {
+  any: ["Is it Tuesday?", "Who's Grist?", "My feet hurt.", "Is this the queue?", "I liked the last one.", "Soup is a drink.", "Soup is NOT a drink.", "Has anyone seen my goose?", "I'm voting for the tall one.", "Nobody asked me.", "I read half of it.", "It's always been like this.", "It was never like this.", "Do we get lunch?", "I'd like to speak to democracy's manager.", "Honk.", "I'm not shouting, this is my voice.", "Who paid for that sign?", "They closed the library again.", "Is it over yet?", "I only came for the balloon.", "Don't tell my wife who I voted for.", "Don't tell my husband either.", "I've got a leaflet. About leaflets.", "You can't say anything any more. Anyway, listen:"],
+  city: ["Rent went up while I said this.", "Third coffee.", "I live in a cupboard. It's a nice cupboard.", "The bus is a rumour."],
+  town: ["The roundabout has its own fans.", "New statue. Old horse.", "Everybody here knows everybody. That's the problem.", "We had a cinema."],
+  farm: ["Moo.", "The cow is undecided.", "City people think milk is a colour.", "Nice day. Too dry. Too wet."],
+  bought: ["I got a toaster!", "I got TWO toasters.", "It only does one side."],
+  scared: ["I'll stay in today.", "Those are very big men.", "I've decided I don't like voting."],
+  riot: ["I don't know why I'm angry, but look at him!", "That was my window.", "Why is it always the bins?"],
+  angry: ["I unfriended my mother.", "He started it.", "I don't talk to that street."]
+};
+const TICKER = ["BREAKING: something happened, more on why it's Lind's fault after this", "GRIST: 'I NEVER SAID THAT', SAYS GRIST, SAYING IT AGAIN", "EXPERT WHO AGREES WITH US SAYS WE'RE RIGHT", "CRIME IS UP. CRIME IS DOWN. ARE YOU SCARED EITHER WAY?", "WEATHER: SUNNY IN PLACES THAT VOTED WELL", "COMING UP: TWO PEOPLE SHOUT, NOBODY LEARNS ANYTHING", "POLL: 100% OF THIS ROOM LOVES GRIST", "LIND SEEN READING. WHAT ELSE IS SHE HIDING?", "THIS PROGRAMME IS PAID FOR BY RAIN(TM). RAIN: NOW YOU HAVE TO", "DUCK WATCH: DUCK STILL THERE", "SOUP: DRINK OR NOT? WE ASK A CHAIR", "APOLOGY: WE TOLD THE TRUTH AT 4:15 PM. IT WON'T HAPPEN AGAIN", "TONIGHT: IS THE NEWS TOO NEGATIVE? A DISASTER SPECIAL"];
+
+// things in the background, and what happens when you poke them
+const POKE = {
+  duck: ["Quack. It's the most honest thing anyone has said all week.", "The duck is leading in two districts.", "The duck has no comment, and no offshore account."],
+  boat: ["He's fishing. He's been out there since the last election, on purpose.", "'Did we win?' he asks. You ask who 'we' is. He starts the engine.", "He caught a boot. It has a cap in it that says FREEDOM."],
+  blimp: ["The blimp costs more than the hospital. It's also bigger than the hospital.", "It's full of the same thing as his speeches.", "'Look, there's me!' says Grist, waving at himself."],
+  periscope: ["It's a tourist submarine, says Murkovia.", "The periscope blinks.", "The periscope is wearing a small hat. Now nobody will notice."],
+  ufo: ["They looked for intelligent life, and left a bad review."],
+  bottle: ["There's a note inside. 'Please send help, or at least a second candidate.'", "There's a note inside. It's a parking fine."],
+  clock: ["It's later than you think. It's always later than you think.", "The clock is right. That makes it unusual in this building."],
+  fish: ["That's Senator. He remembers nothing, so he went far.", "Senator swims in circles and calls it progress.", "Senator has been in that bowl for thirty years. He just got re-elected."],
+  cash: ["That's not a bribe. A bribe has already happened. This is still money.", "It's for a good cause. Mine."],
+  toaster: ["Pop. That's one vote.", "It has two slots, for balance.", "A toaster in every home. That's a real policy. It's our only policy."],
+  mouse: ["That's not a mouse. That's a lobbyist.", "It took a piece of cheese and left a business card."],
+  un: UN
+};
+
+// one year later. The first word is what you must have done
+const LATER = {
+  scapegoat: "{G} have left the country. The rent, the rain and Grist's haircut stayed exactly the same.",
+  puppet: "{c} and Murkovia are best friends. {c} isn't allowed to have other friends.",
+  law: "The company that owns the rain raises its prices. Voters ask Grist to stop it. Grist owns the company.",
+  riots: "The burned shops are replaced by large photos of shops.",
+  coin: "The GristCoin museum opens. Entry costs one button.",
+  tv: "The evening news is four minutes long. It's 'Everything is fine', and then the weather, which is also fine.",
+  merch: "Everybody has a cap. Nobody has a dentist.",
+  scare: "Turnout falls to a record low. Grist calls it 'record trust'.",
+  buy: "A man returns his toaster and asks for his vote back. He's told to keep the receipt.",
+  redraw: "The new map wins a prize for modern art.",
+  honest: "Grist won fairly, and has no idea what to do next."
+};
+const ANYWAY = ["Everyone who voted for him says they didn't.", "Lind opens a library. People like it, so it's closed.", "Grist declares war on problems. The problems are winning.", "People wanted change, and they got it. The coins are smaller.", "Grist promises to listen, and buys headphones."];
+const LINDLATER = ["Lind fixes the trains. People miss having something to shout about.", "Taxes go down and schools get better. Channel 5 asks: 'But at what cost?'", "Grist starts a podcast about being silenced. It's very loud.", "Everybody says they voted for her.", "Lind's plan worked. Voters say it was boring, and would like a villain next time."];
+
+// ---------- how it ends for you. None of these save you ----------
+// if: what has to be true. say: what you tell them. they: who answers, and what
+const CAUGHT = {
+  quiet: { pick: "Say nothing", hint: "You only came about the toaster", say: "I only came about the toaster.", they: ["inspector", "For eleven hours?"], end: "Nine years",
+    text: ["You say nothing for eleven hours. The investigators are so impressed that they give you nine years.", "Grist visits once, by mistake. He was looking for the golf course."] },
+  grist: { pick: "Tell them it was Grist", hint: "It's even true", say: "It was Grist. All of it. He can't spell it, but it was him.", they: ["grist", "Adder? Never met him. Who's that next to me in all the photos? That's a lamp."], end: "Adder who?",
+    text: ["The photos are checked. In every single one, you've been replaced by a lamp.", "Grist is so hurt by your betrayal that he goes up nine points."] },
+  nell: { pick: "Give everything to Nell", hint: "The truth always comes out", say: "Every receipt, every toaster, every name. Print it.", they: ["nell", "This is the biggest story of my life, Adder."], end: "Page nine",
+    text: ["Nell writes all of it down. That night Channel 5 buys the newspaper, and moves the story to page nine, under the crossword.", "Four people read it. Two of them think it is the crossword."] },
+  book: { pick: "Sell your story", hint: "Everybody loves a criminal who can write", say: "I'd like a pen, a lawyer and a man who does covers.", they: ["inspector", "Could you sign it? It's for my wife."], end: "Based on a true story",
+    text: ["The book sells a million copies. Everybody owns it, and nobody gets past the photos.", "In the film you're played by a taller man, and you go free at the end. You watch it from prison, on a Tuesday."] },
+  office: { pick: "Run for president yourself", hint: "How hard can it be?", say: "I've seen how it works. How hard can it be?", they: ["inspector", "Legally? We checked. It's fine. It's really strange, but it's fine."], end: "Candidate 4471",
+    text: ["You campaign from your cell with the slogan 'At least you know'. You win by a mile.", "Then somebody asks how you did it. The investigators still have their chairs out."] },
+  run: { pick: "Run for it", hint: "The window is open", say: "Is that a duck?", they: ["inspector", "Where?"], end: "Out at sea",
+    text: ["You leave through the window and take the fisherman's boat. He's delighted. He has been waiting years for somebody to talk to about elections.", "He talks about them for thirty-one years."] },
+  group: { if: s => s.used.scapegoat, pick: "Blame {g}", hint: "It worked before", say: "It was {g}. All eleven of them.", they: ["inspector", "I knew it! My cousin always said so."], end: "They believed you",
+    text: ["Everybody believes you. {G} are arrested for something that needed four hundred people.", "You go to prison anyway, in the cell next to theirs. They bring you soup. That's the worst part."] },
+  abroad: { if: s => s.abroad > 0, pick: "Tell them about Murkovia", hint: "You have names, dates and their cheese", say: "I have names. I have dates. I have their cheese.", they: ["inspector", "This changes everything. We'll talk in the morning. You'll be safe here."], end: "No morning", dead: true,
+    text: ["There is no morning. Both guards fell asleep, the camera was being cleaned, and the report was finished before it happened. It says you did it yourself.", "Murkovia sends flowers. The card has yesterday's date on it."], after: "Adder? I never knew the man. Very sad. Lovely handwriting, for somebody who never wrote that letter." },
+  island: { if: s => s.went, pick: "Tell them who was on the island", hint: "It's a long list, and they're on it", say: "I have the guest list. It's a long one. You're on page two.", they: ["inspector", "Let me just close this door."], end: "Nobody was there", dead: true,
+    text: ["At nine o'clock the guest list has four hundred names. At midnight it has none. At one o'clock, there's no you either. The report says you did it yourself, and that the door was locked from the outside.", "Everybody on the list is shocked, and asks for an investigation. It will be led by somebody on the list."], after: "What island? I've never even seen the sea. And who's Adder?" }
+};
+// and when Lind simply wins
+const BEATEN = {
+  stolen: { pick: "Say it was stolen", hint: "You would know", end: "Stop the counting", text: ["You're sure it was stolen, because you were there, stealing it. You just didn't steal enough.", "Half the country believes you, and buys a flag about it."] },
+  recount: { pick: "Ask for a recount", hint: "Granny Pim has all day", end: "Minus one", text: ["They count again. You lose by one more. You ask again. You lose by two more.", "By Friday Grist has fewer than zero votes, which is a record."] },
+  congratulate: { pick: "Congratulate her", hint: "Nobody has ever tried it", end: "Is he ill?", text: ["Grist shakes her hand and says that the better candidate won. A doctor is called.", "People say it's the best thing he has ever done, and ask why he didn't do it before the vote."] },
+  channel: { pick: "Start a TV channel where he won", hint: "The truth, at nine", end: "Always Thursday", text: ["If the news won't say he won, he'll make news that does. On his channel he's the president, and it's always the day before the election.", "Nine million people move in."] }
+};
 
 // how the country is feeling, from polite to on fire
 const FEELING = [[0, "People still say good morning"], [15, "People are grumpy online"], [30, "Cousins have stopped speaking"], [45, "Somebody threw a chair"], [60, "Everybody threw a chair"], [80, "Parts of it are on fire"]];
@@ -129,7 +265,15 @@ const DILEMMA = {
   order: ["Murkovia has a small request", "They call it friendship.", "Of course, friends", "Say no"],
   office: ["Murkovia has one more request", "It's not a request.", "Of course, friends", "Say no"],
   nell: ["Nell has questions", "She has two pages already, and a pen.", "No comment", "Give her a story about somebody else"],
-  riot: ["There's a riot in {p}", "Everybody agrees that somebody should do something, and that it's the others.", "Blame Lind", "Blame {g}", "Ask everyone to calm down"]
+  riot: ["There's a riot in {p}", "Everybody agrees that somebody should do something, and that it's the others.", "Blame Lind", "Blame {g}", "Ask everyone to calm down"],
+  river: ["The river is on fire", "Nobody knows how a river burns. The factory next to it says it was always like that.", "Promise a committee", "Make the factory pay"],
+  nurses: ["Nurses would like to be paid", "They saved everybody last year. Everybody remembers, and nobody has any change.", "Clap for them", "Pay them"],
+  book: ["A dangerous book", "Parents want it banned. None of them have read it. It's about a rabbit.", "Ban the rabbit", "Read it out loud"],
+  statue: ["The statue in the square", "He did terrible things, but he had a very good horse.", "Keep it, for history", "Take him down, keep the horse"],
+  bank: ["The bank lost everybody's money", "It would like some more, so that it can feel safe again.", "Save the bank", "Save the people"],
+  machine: ["A machine can write the speeches", "It's faster, it's cheaper, and it has never met a person.", "Let it write", "Keep the old writer"],
+  rent: ["Nobody can afford a house", "Grist owns sixty, so he understands the problem from above.", "Build a thousand homes", "Build a picture of a thousand homes"],
+  video: ["An old video of Grist", "In it he says the exact opposite of what he says now. Word for word.", "Say sorry", "Deny it while it's playing"]
 };
 
 // Grist never makes these deals himself. Adder does: what they say, what you say, how to haggle, and how it can end
@@ -150,6 +294,14 @@ const MEETING = {
 };
 // Grist in public. He waves, you decide
 const PUBLIC = {
+  river: ["smug", "Rivers do that sometimes, Adder. My friend owns the factory, and he told me."],
+  nurses: ["win", "I can clap for a whole hour, Adder. Paying them takes a minute, but I'd feel it."],
+  book: ["worry", "I've read every word of the cover, Adder. It has ears!"],
+  statue: ["smug", "We can't change history, Adder. That's why nobody is allowed to look it up."],
+  bank: ["worry", "If we give the money to people, they'll only spend it, Adder. On food."],
+  machine: ["win", "It says I'm wonderful, Adder, and that two and two is nine. I trust it."],
+  rent: ["smug", "They should buy a small one first, Adder. That's what my father bought me."],
+  video: ["worry", "That's not me, Adder. That man believes in things."],
   un: ["win", "He's got binoculars, Adder! What does he do? Oh. That's it? That's all he does?"],
   podcast: ["win", "He says he's open to all ideas, Adder. Then he told me both of them."],
   golf: ["win", "I work very hard, Adder. This is hole nine of hard work."],
@@ -190,6 +342,8 @@ const RUMOURS = [
   { id: "tape", hint: "Steal back the tape", text: "There was a video once. Now there's a very crunchy toaster." },
   { id: "rich", hint: "Finish an election with 60k", text: "Adder ended an election with more money than the country." },
   { id: "ruined", hint: "Burn down a whole country", text: "Adder once divided a country so well that there was nothing left to divide." },
+  { id: "poker", hint: "Poke ten different things that aren't your business", text: "Adder once stopped in the middle of a coup to say hello to a duck." },
+  { id: "endings", hint: "See eight different endings", text: "There are at least eight stories about how Adder ended. He wrote most of them." },
   { id: "five", hint: "Win all five countries", text: "Five countries have the same president, and not one of them voted for him." },
   { id: "interview", hint: "Meet Nell, after winning all five countries", text: "One man says he met Adder. His description matches a duck." }
 ];

@@ -30,6 +30,11 @@ function menu() {
   on("how", howto, ADDER.how); on("daily", () => campaign(...todays(), today()), ADDER.daily); on("hunt", newcase, ADDER.hunt);
   on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, ADDER.mute);
   const redo = () => { const y = scrollY; menu(); scrollTo(0, y); };
+  let quiet;
+  app.querySelectorAll("[data-poke]").forEach(b => {
+    const act = () => { say(poked(b.dataset.poke)); sound("tap"); b.classList.remove("poked"); b.getBBox(); b.classList.add("poked"); clearTimeout(quiet); quiet = setTimeout(() => { if ($("speech")) say(line); }, 5000); };
+    b.addEventListener("click", act); b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+  });
   app.querySelectorAll("[data-level]").forEach(b => press(b, () => { save.level = b.dataset.level; keep(); sound("tap"); redo(); }, ADDER.level[b.dataset.level]));
   app.querySelectorAll("[data-land]").forEach(b => {
     const c = b.dataset.land, shut = ADDER.shut.replace("{p}", COUNTRIES[IDS[IDS.indexOf(c) - 1]]?.name);
@@ -50,6 +55,7 @@ function resume(state) {
 function rumours() {
   const n = RUMOURS.filter(r => save.rumours[r.id]).length;
   show(`<div class="file"><h2>What they say about Adder</h2><p class="sub">${n ? `${n} of ${RUMOURS.length} rumours going round. Nobody has a picture.` : "Nothing yet. Give them something to talk about."}</p><ol>${RUMOURS.map(r => save.rumours[r.id] ? `<li>${r.text}</li>` : `<li class="not">${r.hint}</li>`).join("")}</ol>
+    <h3>How it ended</h3><p class="sub">${[...Object.entries(CAUGHT), ...Object.entries(BEATEN)].map(([id, f]) => save.ends[id] ? f.end : "?").join(" · ")}</p>
     ${save.rumours.interview ? '<button type="button" class="pick" id="again">Talk to Nell again</button>' : ""}<button type="button" class="go" id="ok">Close</button></div>`, () => {});
   $("ok").onclick = () => { hide(); sound("tap"); }; if ($("again")) $("again").onclick = interview;
 }

@@ -4,12 +4,12 @@ const $ = id => document.getElementById(id);
 const app = $("app");
 const pc = x => (x * 100).toFixed(Math.abs(x - 0.5) < 0.01 ? 1 : 0) + "%";   // close calls get a decimal
 const signed = n => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
-const narrow = () => innerWidth <= 820;
+const narrow = () => matchMedia("(max-width: 820px)").matches;   // the same question the style sheet asks
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
 // ---------- saving ----------
 
-const save = Object.assign({ level: "normal", stars: {}, tries: {}, current: null, daily: {}, rumours: {}, cases: 0, solved: 0, sound: true, seen: {} },
+const save = Object.assign({ level: "normal", stars: {}, tries: {}, current: null, daily: {}, rumours: {}, poked: {}, ends: {}, cases: 0, solved: 0, sound: true, seen: {} },
   (() => { try { return JSON.parse(localStorage.getItem("rigged")) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem("rigged", JSON.stringify(save)); } catch {} };
 
@@ -80,7 +80,7 @@ function mapsvg(seed, borders, cells, chosen) {
       ${lines.map((l, k) => `<text class="nm" x="${x}" y="${y - 14 * big + k * 23}" font-size="${tall ? 23 : 19}">${l}</text>`).join("")}
       <text class="sh" x="${x}" y="${y + (two ? 38 : 20) * (tall ? 1.05 : 1)}" font-size="${tall ? 36 : 31}">${c.text}</text>
       <text class="ev" x="${x}" y="${y + (tall ? (two ? 62 : 46) : 42)}" font-size="${tall ? 22 : 19}">${c.dots || ""}</text>
-      ${c.mark ? `<text class="mk" x="${x}" y="${y + (tall ? (two ? 62 : 46) : 42)}" font-size="${tall ? 20 : 16}">${c.mark}</text>` : ""}`;
+      ${c.mark ? `<text class="mk" x="${x}" y="${y + (tall ? (two ? 62 : 46) : 42)}" font-size="${tall ? 20 : 16}">${c.mark}</text>` : ""}${(c.small || []).map((k, n) => `<g transform="translate(${x + (n ? 1 : -1) * 62} ${y + (tall ? 74 : 66)}) scale(${big})" style="--d:-${((i * 7 + n * 3) % 11) + (Date.now() / 1000) % 22}s">${SMALL[k]}</g>`).join("")}`;
   });
   // the chosen one last, so its outline is on top
   if (chosen != null) land.push(land.splice(chosen, 1)[0]);
@@ -107,3 +107,12 @@ function fullwire() {
   b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch {} };
 }
 document.addEventListener("fullscreenchange", () => { const b = $("full"); if (!b) return; const words = b.textContent; b.outerHTML = fullbutton(words && (document.fullscreenElement ? "Leave full screen" : "Full screen")); fullwire(); });
+
+// ---------- poking things ----------
+
+const POKED = 10;
+function poked(what) {
+  const l = POKE[what], n = (save.poked[what] || 0); save.poked[what] = n + 1; keep();
+  if (Object.keys(save.poked).length >= POKED) hear("poker");
+  return l[n % l.length];
+}

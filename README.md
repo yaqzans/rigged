@@ -22,9 +22,9 @@ did it, and if there is too much doubt, the result is thrown out. So the best wi
 <img src="docs/shots/map.png" width="49%" alt="Dividing the country: blame a made-up minority, accuse Lind of what you did, or start a culture war, while the UN is concerned">
 <img src="docs/shots/offer.png" width="49%" alt="Murkovia offers money, because it loves democracy and would like to buy one">
 <img src="docs/shots/riot.png" width="49%" alt="A riot, and three ways to answer it: blame Lind, blame the Hummers, or ask for calm">
-<img src="docs/shots/front.png" width="49%" alt="The Daily Lantern: We counted the toasters">
+<img src="docs/shots/pagetwo.png" width="49%" alt="Page 2 of the Daily Lantern: Government to fix potholes by renaming them">
 <img src="docs/shots/local.png" width="49%" alt="Adder and Magda Volt, who owns all the electricity">
-<img src="docs/shots/minority.png" width="49%" alt="The Hummers came to say hello. There are eleven of them">
+<img src="docs/shots/caught.png" width="49%" alt="Caught, and about to tell the investigator who was on the island">
 <img src="docs/shots/end.png" width="49%" alt="Elected, with the new laws the people's president promised to others">
 <img src="docs/shots/case.png" width="49%" alt="Working for Nell: a district where the result jumped far above the polls">
 </p>
@@ -40,6 +40,8 @@ did it, and if there is too much doubt, the result is thrown out. So the best wi
 5. **Call in favours.** Anybody you paid in full owes you one.
 6. **Count the votes.** On election night you can still stuff a ballot box or lose a van.
 7. **Face the investigators.** If the doubt stays under 100, he's in. The less doubt, the more stars.
+8. **Or get caught.** You still choose how it ends. Say nothing, sell your story, run for president, or tell them everything
+   about your friends abroad. None of it saves you.
 
 ## What you can do
 
@@ -49,6 +51,8 @@ did it, and if there is too much doubt, the result is thrown out. So the best wi
 - **Money.** Sell caps, sell dinners, sell a law. That's legal. The coin and the charity aren't.
 - **Friends abroad.** Murkovia would love to help. Say yes and you do what they ask. Say no, and somebody invites Grist to
   a private island with very good cameras. You decide if he goes.
+- **The paper.** The Daily Lantern has a page 2, with real problems, terrible opinions and small adverts.
+- **Everybody else.** Voters have something to say, the ticker never stops, and there's a duck. Poke things.
 - **The UN** is watching.
 
 ## Five countries, five voting laws
@@ -70,8 +74,8 @@ Win one to open the next. What works in one country gets you caught in another, 
 - **Send it to a friend.** When you get away with it, copy a link. Your friend gets your exact election and has to work
   out what you did.
 - **Daily challenge.** One new map a day, the same for everyone, so you can compare with friends.
-- **Rumours.** Nobody knows who Adder is. There are 17 stories about him, and each one starts with something you pulled off.
-- **An ending.** Win all five countries and somebody finally asks about you.
+- **Rumours.** Nobody knows who Adder is. There are 19 stories about him, and each one starts with something you pulled off.
+- **13 ways to end it**, for when you're caught, or when Lind simply wins. And one more, for winning all five countries.
 - **Easy, Normal and Hard**, with up to three stars for each country.
 
 It works on phones and in full screen, and your progress is saved in your browser.
@@ -80,7 +84,7 @@ It works on phones and in full screen, and your progress is saved in your browse
 <img src="docs/shots/phone-home.png" width="200" alt="The back room on a phone">
 <img src="docs/shots/phone-map.png" width="200" alt="The map on a phone, with anger and Nell's notebook above it">
 <img src="docs/shots/phone-offer.png" width="200" alt="Murkovia's offer on a phone">
-<img src="docs/shots/phone-riot.png" width="200" alt="A riot on a phone">
+<img src="docs/shots/phone-caught.png" width="200" alt="Being questioned, on a phone">
 </p>
 
 ## Run it yourself
