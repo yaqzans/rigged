@@ -10,14 +10,20 @@ const NOSE = (y, c) => `<path d="M60 ${y}q-6 9-4 12 4 3 9 0 2-3-5-12z" fill="${c
 const FACE = x => `<svg viewBox="0 0 120 120" class="face" aria-hidden="true">${x}</svg>`;
 const CURVE = (d, c, w = 3) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 
-const ADDERLOOK = { smug: ["M41 54l12 2M67 55q6-4 13-3", "M54 85q8 1 13-3"], win: ["M41 53q6-3 12 0M67 52q6-4 13-2", "M52 83q9 5 17-2"], worry: ["M41 56l12-3M79 56l-12-3", "M54 85q6-2 12 0"] };
+// he smirks, he laughs, and when a deal goes wrong he looks as if he planned it. He never frowns
+const ADDERLOOK = {
+  smug: ["M41 54l12 2M67 55q6-4 13-3", CURVE("M54 85q8 1 13-3", "#7a3b26")],
+  win: ["M41 53q6-4 12-1M67 52q6-4 13-1", '<path d="M51 81q9 3 18-2-1 10-9 10-7 0-9-8z" fill="#fff" stroke="#7a3b26" stroke-width="2.800" stroke-linejoin="round"/>'],
+  calm: ["M41 55q6-2 12 0M67 53q6-5 13-3", CURVE("M54 85q7 1 12-2", "#7a3b26")]
+};
+const LAUGHING = CURVE("M41 64q6-6 12 0M67 64q6-6 12 0", INK, 3.2);
 function adder(look = "smug") {
   const [brows, mouth] = ADDERLOOK[look];
   return FACE(`<path d="M8 120q3-22 32-27h40q29 5 32 27z" fill="#434b40"/><path d="M60 102l-13 18h26z" fill="#566152"/><path d="M38 88q22 15 44 0l4 12q-26 16-52 0z" fill="#b3261e"/><path d="M68 104h14l3 16H70z" fill="#9c1f18"/><path d="M73 112h9M74 116h9" stroke="#e2a829" stroke-width="2"/>
     <path d="M34 60q-7-2-6 6t8 7zM86 60q7-2 6 6t-8 7z" fill="#cf9a72"/><path d="M36 40h48q4 28-2 39-8 13-22 13T38 79q-6-11-2-39z" fill="#dda983"/><path d="M34 48q-2 13 3 20l4-18zM86 48q2 13-3 20l-4-18z" fill="#3a2a20"/>
-    ${EYES()}<path d="M41 61q0-6 6-6t6 6zM67 61q0-6 6-6t6 6z" fill="#c98f69"/><path d="M36 45h48q2 8 1 14H35q-1-6 1-14z" fill="#3a2a20" opacity=".22"/>
+    ${look === "win" ? LAUGHING : (look === "calm" ? EYES().replace(/cx="48.5"/, 'cx="44.500"').replace(/cx="74.5"/, 'cx="70.500"') : EYES()) + '<path d="M41 61q0-6 6-6t6 6zM67 61q0-6 6-6t6 6z" fill="#c98f69"/>'}<path d="M36 45h48q2 8 1 14H35q-1-6 1-14z" fill="#3a2a20" opacity=".22"/>
     <path d="M29 47q-5-19 12-26 20-7 40 0 16 7 11 24-32-8-63 2z" fill="#8a6844"/><path d="M46 20q-9 9-9 22M75 20q8 8 9 20M60 18v22" stroke="#765638" stroke-width="2.500" fill="none"/><path d="M53 18q7-5 15 0z" fill="#765638"/><path d="M26 50q14-15 40-13 22 1 29 11-32-6-69 2z" fill="#6b4d31"/>
-    ${CURVE(brows, "#3a2a20", 4)}${NOSE(63, "#c78a62")}${CURVE(mouth, "#7a3b26")}`);
+    ${CURVE(brows, "#3a2a20", 4)}${NOSE(63, "#c78a62")}${mouth}`);
 }
 
 // ---------- the people he meets ----------
@@ -46,6 +52,39 @@ const PROP = {
   teenager: `<path d="M-36-4l6-42h60l6 42z" fill="#4c4a44"/><path d="M-26-10l4-30h44l4 30z" fill="#9fcac2"/><path d="M-46 0h92v-6h-92z" fill="#d6dad3"/><path d="M-8-18v-8M0-18v-14M8-18v-20" stroke="#b3261e" stroke-width="5"/>`
 };
 const meetingroom = (who, look) => `<svg class="meet" viewBox="0 0 520 216" role="img" aria-label="Adder and a visitor at a table"><rect width="520" height="216" fill="#58684f"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 50 + 10} 0v216" stroke="#516048" stroke-width="16"/>`).join("")}<path d="M236 34L90 216h340L284 34z" fill="#ffe9a0" opacity=".2"/><path d="M260 0v16" stroke="${INK}" stroke-width="4"/><path d="M222 38q8-24 38-24t38 24z" fill="${INK}"/><ellipse cx="260" cy="38" rx="17" ry="5" fill="#ffd95a"/>${put(adder(look), 26, 14, 172)}${put(VISITOR[who](), 322, 14, 172)}<rect y="180" width="520" height="36" fill="#8a5a33"/><rect y="180" width="520" height="7" fill="#a9713f"/><g transform="translate(260 197)" stroke="${INK}" stroke-width="3" stroke-linejoin="round">${PROP[who]}</g></svg>`;
+
+// ---------- Grist in public, in daylight. This is the part everybody sees ----------
+
+const LECTERN = (x, name, colour) => `<g transform="translate(${x} 0)"><path d="M-46 150h92l-9 66h-74z" fill="#8a5a33" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-52 142h104v11H-52z" fill="#a9713f" stroke="${INK}" stroke-width="3"/><rect x="-33" y="166" width="66" height="25" rx="3" fill="${colour}"/><text x="0" y="184" font-size="16" text-anchor="middle" font-family="Alfa Slab One, serif" fill="#fff">${name}</text></g>`;
+const STAGE = {
+  cow: () => `<g transform="translate(398 200)" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"><path d="M-46 0v-46M-22 0v-40M46 0v-46M66 0v-48" stroke-width="13"/><path d="M-62-96h122q22 4 20 36v26H-54q-14-20-8-62z" fill="#fff"/><path d="M-30-96q4 30 28 26 20-4 14-26zM40-34q0-30 38-32v32z" fill="${INK}"/><path d="M-98-128q-6-18-22-14 0 18 16 20zM-52-128q6-18 22-14 0 18-16 20z" fill="#efbb93"/><path d="M-104-134h58q8 40-8 66-21 12-42 0-16-26-8-66z" fill="#fff"/><path d="M-96-72q21-12 42 0 2 18-21 18t-21-18z" fill="#efbb93"/><path d="M-85-104v2M-65-104v2" stroke-width="8" stroke-linecap="round"/><path d="M-94-116l14 5M-56-116l-14 5" stroke-width="4"/><path d="M-82-66v1M-68-66v1" stroke-width="5" stroke-linecap="round"/></g><path d="M372 124l-12 26h24z" fill="#b3261e" stroke="${INK}" stroke-width="2.500"/><circle cx="372" cy="120" r="10" fill="#e2a829" stroke="${INK}" stroke-width="2.500"/>`,
+  debate: () => put(lind(), 316, 6, 172) + LECTERN(402, "LIND", "#2f857c"),
+  buses: () => `<g transform="translate(396 198)" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"><path d="M-100-12v-88q0-14 14-14H84q18 0 18 18v84z" fill="#cf5f43"/><path d="M-88-98h34v34h-34zM-46-98h34v34h-34zM-4-98h34v34H-4zM40-98h50v80H40z" fill="#cfe6e4"/><circle cx="-62" cy="-10" r="16" fill="${INK}"/><circle cx="20" cy="-10" r="16" fill="${INK}"/></g><g transform="translate(372 88) rotate(-5)"><rect x="-58" y="-19" width="116" height="38" fill="#fff" stroke="${INK}" stroke-width="3"/><text y="7" font-size="20" text-anchor="middle" font-family="Alfa Slab One, serif">STRIKE</text></g>`,
+  storm: () => `<g stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"><path d="M396 206v-108" stroke-width="15"/><path d="M340 100q-10-32 24-38 12-30 48-18 34-4 34 28 18 26-14 38-46 18-92-10z" fill="#5f8a4c"/><path d="M352 92l-6 16M384 92l4 16" stroke-width="5"/><path d="M334 78q-6-18 12-20 8-12 22-4 16-6 20 8 14 4 6 18-4 12-18 8-14 8-24 0-14 4-18-10z" fill="#fff"/><path d="M326 66q-14-4-18 8 2 14 18 12z" fill="${INK}"/><path d="M460 206v-54l28-22 28 22v54z" fill="#b3261e"/></g><circle cx="317" cy="73" r="2.500" fill="#fff"/><g fill="#8d9c9a"><path d="M392 36q-6-20 16-22 10-14 30-6 20-8 28 10 22 0 18 18z"/></g><path d="M414 44l-4 12M436 44l-4 12M458 44l-4 12" stroke="#5f8ea8" stroke-width="3"/>`,
+  wedding: () => `<g transform="translate(812 0) scale(-1 1)">${put(grist("win"), 322, 14, 166)}</g><path d="M372 42h68l-6-36h-56zM360 42h92" fill="${INK}" stroke="${INK}" stroke-width="8"/><g transform="translate(298 204)" stroke="${INK}" stroke-width="3"><path d="M-30 0v-24h60V0zM-21-24v-20h42v20zM-12-44v-17h24v17z" fill="#fff"/><path d="M-30-14h60M-21-34h42" stroke="#cf5f43" stroke-width="4"/><path d="M0-61v-8"/></g>`,
+  lost: () => `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${[[332, "#cf5f43", "#efbb93"], [380, "#e2a829", "#9c6847"], [428, "#8d5274", "#f3c5a0"], [474, "#7f9440", "#b97f5a"]].map(([x, c, f], i) => `<path d="M${x - 24} 206v-46q0-24 24-24t24 24v46z" fill="${c}"/><circle cx="${x}" cy="${118 - (i % 2) * 7}" r="20" fill="${f}"/><path d="M${x - 7} ${116 - (i % 2) * 7}v1M${x + 7} ${116 - (i % 2) * 7}v1" stroke-width="5" stroke-linecap="round"/><path d="M${x - 7} ${126 - (i % 2) * 7}q7 5 14 0" fill="none"/>`).join("")}<path d="M356 128V72M452 128V64" stroke-width="5"/><rect x="314" y="34" width="84" height="40" fill="#2f857c"/><rect x="410" y="26" width="84" height="40" fill="#2f857c"/></g><g font-family="Alfa Slab One, serif" font-size="22" text-anchor="middle" fill="#fff"><text x="356" y="62">LIND</text><text x="452" y="54">LIND</text></g>`
+};
+const stage = (what, look) => `<svg class="meet" viewBox="0 0 520 216" role="img" aria-label="Grist in public"><rect width="520" height="216" fill="${what === "storm" ? "#a9b9b7" : "#bfdcdc"}"/>${what === "storm" ? "" : '<circle cx="262" cy="52" r="22" fill="#ffd95a"/>'}<path d="M0 150q90-44 190-14t190-12 140 6v86H0z" fill="#8fae6b"/><path d="M0 178q140-26 270-4t250-10v52H0z" fill="#7d9c5a"/>${what === "storm" ? "" : `<path d="M0 14q130 34 260 6t260 0" stroke="${INK}" stroke-width="2.500" fill="none"/>${Array.from({ length: 13 }, (_, i) => { const x = 14 + i * 40, y = 16 + Math.sin(i / 1.9) * 9 + 6; return `<path d="M${x} ${y}h24l-12 20z" fill="${["#b3261e", "#e2a829", "#2f857c"][i % 3]}"/>`; }).join("")}`}${put(grist(look), 26, 10, 172)}${LECTERN(112, "GRIST", "#b3261e")}${STAGE[what]()}</svg>`;
+
+// ---------- Nell's office, for the ending ----------
+
+// the same man with his cap off. Nobody would look twice
+const harmless = () => FACE(`<path d="M10 120q3-21 31-26h38q28 5 31 26z" fill="#b9ad8c"/><path d="M45 92l15 20 15-20 5 5-14 23H54L40 97z" fill="#a3966f"/><path d="M47 92l13 18 13-18z" fill="#fff"/><path d="M50 78h20v16q-10 10-20 0z" fill="#cf9a72"/><path d="M34 60q-7-2-6 6t8 7zM86 60q7-2 6 6t-8 7z" fill="#cf9a72"/><path d="M36 42q2-16 24-16t24 16q3 24-2 37-8 13-22 13T38 79q-5-13-2-37z" fill="#dda983"/><path d="M33 56q-6-36 27-36 34 0 27 36-2-10-6-14-24 0-36-10-6 8-12 24z" fill="#3a2a20"/>${EYES()}${CURVE("M41 53q6-2 12 0M67 53q6-2 12 0", "#3a2a20")}${NOSE(63, "#c78a62")}${CURVE("M54 84q6 1 11-2", "#7a3b26")}`);
+const startled = () => nell().replace(/<circle cx="(49|71)" cy="65" r="3" fill="#1f1d1a"\/>/g, '<circle cx="$1" cy="65" r="6" fill="#fff"/><circle cx="$1" cy="65" r="2.500" fill="#1f1d1a"/>').replace(/<path d="M53 79q8 4 15-3"[^>]*>/, '<ellipse cx="60" cy="81" rx="4.500" ry="5.500" fill="#8a3a19"/>');
+// what she has in there. Each one is drawn around 0 0
+const THINGS = {
+  calendar: [96, 78, `<rect x="-42" y="-46" width="84" height="98" fill="#fff"/><path d="M-42-46h84v18h-84z" fill="#b3261e"/><path d="M-22 14q-4-20 14-22 2-18 18-14 9 4 5 14l12 4-13 3q-2 15-18 15-14 0-18 0z" fill="#e2a829"/><path d="M-34 30h68M-34 40h68" stroke="#bdbab0" stroke-width="4"/>`],
+  poster: [360, 84, `<rect x="-62" y="-58" width="124" height="108" fill="#9fcac2"/><path d="M-62 16q30-14 62 0t62 0v34H-62z" fill="#e8c78c"/><circle cx="34" cy="-32" r="13" fill="#ffd95a"/><path d="M-26 22v-44M-26-22q-24-8-28 8 14-8 28-8 14 0 26 8-2-16-26-8z" fill="#5f8a4c"/><text y="43" font-size="17" text-anchor="middle" font-family="Alfa Slab One, serif" stroke="none" fill="#1f1d1a">Lost Sock</text>`],
+  boat: [622, 80, `<rect x="-52" y="-48" width="104" height="88" fill="#6b4d31"/><rect x="-42" y="-38" width="84" height="68" fill="#bfdcdc"/><path d="M-30 14h60l-10 12h-40zM0 14v-44l28 36H0z" fill="#fff"/>`],
+  plant: [664, 318, `<path d="M0-22q-34-14-40-50 30 4 40 50zM0-22q34-14 40-50-30 4-40 50zM0-22q-10-40 0-70 10 30 0 70z" fill="#5f8a4c"/><path d="M-24-22h48l-6 42h-36z" fill="#cf5f43"/>`],
+  kettle: [360, 330, `<path d="M-36 8q-4-46 36-46t36 46z" fill="#d6dad3"/><path d="M32-22l24-14 4 8-24 26z" fill="#d6dad3"/><path d="M-26-36q26-34 52 0" fill="none" stroke-width="6"/><circle cy="-42" r="5" fill="#1f1d1a"/>`],
+  mug: [456, 338, `<path d="M-18-32h40V2h-40z" fill="#e2a829"/><path d="M22-24q18-2 16 12-4 10-16 8" fill="none" stroke-width="5"/><path d="M-6-14l5 6 11-13" fill="none" stroke-width="4"/>`]
+};
+// lit: the thing Nell is looking at. asking: is it your turn to pick one
+function office(used, { lit, gone, asking } = {}) {
+  const thing = k => { const [x, y, art] = THINGS[k], off = used.includes(k) && !lit; return hot(`data-thing="${k}"`, x, y, 0, THINGNAME[k], `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" ${off ? 'opacity=".35"' : ""}>${art}</g>`, lit ? (lit === k ? "lit" : "still") : off || !asking ? "still" : ""); };
+  return `<svg class="meet" viewBox="0 0 720 392" fill="${INK}"><rect width="720" height="392" fill="#d9cfa9"/>${Array.from({ length: 13 }, (_, i) => `<path d="M${i * 60} 0v392" stroke="#d0c59b" stroke-width="22"/>`).join("")}${["calendar", "poster", "boat"].map(thing).join("")}${put(gone ? startled() : nell(), 92, 128, 214)}${gone ? `<path d="M470 336v-150q0-16 16-16h84q16 0 16 16v150z" fill="#6b4d31" stroke="${INK}" stroke-width="3"/><path d="M490 190h76v70h-76z" fill="#7a5a3c"/>` : put(harmless(), 424, 128, 214)}<rect y="336" width="720" height="56" fill="#8a5a33"/><rect y="336" width="720" height="9" fill="#a9713f"/>${["kettle", "mug", "plant"].map(thing).join("")}</svg>`;
+}
 
 // ---------- small drawing helpers ----------
 
@@ -83,6 +122,10 @@ function photo(id, x, y, turn, k, big, here) {
 }
 const board = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#7a4d29"/><rect x="${x + 14}" y="${y + 14}" width="${w - 28}" height="${h - 28}" fill="#cf9f64"/>${Array.from({ length: 110 }, (_, i) => `<circle cx="${x + 22 + ((i * 97) % (w - 44))}" cy="${y + 22 + ((i * 61) % (h - 44))}" r="2.300" fill="#b98548"/>`).join("")}`;
 const sign = (x, y, k) => `<g transform="translate(${x} ${y}) rotate(-3) scale(${k})"><path d="M-200-68l-14 22 14 24-14 22 14 24-14 22 14 22H200l14-22-14-24 14-22-14-24 14-22-14-22z" fill="#e2a829"/>${word(0, 42, 98, "Rigged", `${SLAB} ${MID}`)}</g>`;
+function wanted(x, y, turn, k) {
+  const n = RUMOURS.filter(r => save.rumours[r.id]).length;
+  return hot('id="rumours"', x, y, turn, `Rumours about Adder, ${n} of ${RUMOURS.length} heard`, `<g transform="scale(${k})"><rect x="4" y="5" width="122" height="150" fill="#000" opacity=".22"/><rect width="122" height="150" fill="#f3e6c4"/>${word(61, 27, 23, "Wanted", `${SLAB} ${MID}`)}<path d="M28 98q2-22 18-25-10-22-8-30 22-22 46 0 2 10-8 30 16 3 18 25z" fill="#3a3734"/><path d="M30 48q31-14 62 0-31-6-62 0z" fill="${INK}"/>${word(61, 79, 30, "?", `${SLAB} ${MID} fill="#f3e6c4"`)}${tag(9, 105, "Rumours " + n + "/" + RUMOURS.length, 13)}</g>`);
+}
 const lamp = x => `<path d="M${x}-600V24" stroke="${INK}" stroke-width="6"/><path d="M${x - 58} 60q10-38 58-38t58 38z" fill="${INK}"/><ellipse cx="${x}" cy="61" rx="25" ry="8" fill="#ffd95a"/>`;
 const poster = (x, y, w, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${w / 130})"><rect x="4" y="5" width="130" height="182" fill="#000" opacity=".25"/><rect width="130" height="182" fill="#e2a829"/><rect y="130" width="130" height="52" fill="${INK}"/>${put(grist("win"), 4, 10, 122)}${word(65, 153, 20, "Vote Grist", `${SLAB} ${MID} fill="${WHITE}"`)}${word(65, 172, 13, "He asked nicely", `${SANS} ${MID} fill="#e2a829"`)}</g>`;
 const cash = (x, y) => `<g transform="translate(${x} ${y})" stroke="${INK}" stroke-width="2.500">${[0, 1, 2, 3].map(i => `<rect x="${(i % 2) * 4}" y="${-i * 13}" width="82" height="13" fill="#a8bd7a"/>`).join("")}<rect x="32" y="-39" width="18" height="52" fill="${WHITE}"/></g>`;
@@ -110,15 +153,15 @@ function room(tall, main, here) {
     const at = { brovenia: [682, 144, -4], pellaria: [910, 138, 2], voltania: [1136, 148, -2], scholia: [796, 348, 3], obligia: [1026, 352, -3] }, k = 0.95;
     return `<svg class="room" viewBox="0 0 1300 760" fill="${INK}">${stripes(592)}<path d="M200 60L-160 600H820L262 60z" fill="#ffe9a0" opacity=".17"/>
       ${board(560, 30, 700, 436)}${IDS.map(c => photo(c, ...at[c], k, false, c === here)).join("")}
-      ${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${put(adder(), 14, 246, 368)}${desk(592)}
+      ${wanted(576, 306, -3, 0.84)}${lamp(231)}${sign(222, 152, 0.92)}${poster(412, 236, 128, 4)}${put(adder(), 14, 246, 368)}${desk(592)}
       ${bubble(408, 486, 424, 88, "M410 506L372 494L410 528", 18)}
       ${button(main[0], 44, 624, 340, 66, 25, main[1])}${levels(44, 704, 340, 38, 17)}
       ${cash(424, 652)}${gift(536, 676)}${radio(676, 664, 0.92)}${note(772, 646, 5, 0.86)}${lantern(866, 558, -4, 0.92)}${folder(1090, 546, 4, 0.92)}</svg>`;
   }
-  const at = { brovenia: [104, 700, -3], pellaria: [286, 706, 3], voltania: [104, 868, 2], scholia: [286, 876, -3], obligia: [195, 1040, -1] };
+  const at = { brovenia: [104, 700, -3], pellaria: [286, 706, 3], voltania: [104, 868, 2], scholia: [286, 876, -3], obligia: [232, 1040, 1] };
   return `<svg class="room" viewBox="0 0 390 1450" fill="${INK}">${stripes(440)}<path d="M170 60L-60 440H450L220 60z" fill="#ffe9a0" opacity=".17"/>
     ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${put(adder(), 14, 256, 212)}${desk(440)}
     ${button(main[0], 20, 464, 350, 62, 24, main[1])}${levels(20, 538, 350, 40, 17)}
     ${board(8, 594, 374, 540)}${IDS.map(c => photo(c, ...at[c], 0.8, true, c === here)).join("")}
-    ${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${gift(256, 1398, 0.88)}</svg>`;
+    ${wanted(16, 1000, -3, 0.7)}${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${gift(256, 1398, 0.88)}</svg>`;
 }

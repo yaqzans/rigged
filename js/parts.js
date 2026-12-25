@@ -9,7 +9,7 @@ const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
 // ---------- saving ----------
 
-const save = Object.assign({ level: "normal", stars: {}, tries: {}, current: null, daily: {}, cases: 0, solved: 0, sound: true, seen: {} },
+const save = Object.assign({ level: "normal", stars: {}, tries: {}, current: null, daily: {}, rumours: {}, cases: 0, solved: 0, sound: true, seen: {} },
   (() => { try { return JSON.parse(localStorage.getItem("rigged")) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem("rigged", JSON.stringify(save)); } catch {} };
 
@@ -51,7 +51,7 @@ function show(html, onclose) {
   $("sheet").innerHTML = html; $("overlay").hidden = false; closing = onclose || null;
   $("sheet").scrollTop = 0; $("sheet").focus({ preventScroll: true });
 }
-function hide() { $("overlay").hidden = true; }
+function hide() { $("overlay").hidden = true; $("sheet").innerHTML = ""; }
 $("overlay").onclick = e => { if (e.target === $("overlay") && closing) { hide(); closing(); } };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden && closing) { hide(); closing(); } });
 

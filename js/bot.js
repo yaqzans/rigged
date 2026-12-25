@@ -21,7 +21,7 @@ function outlook(s) {
   const rest = 1 - 0.02 * Math.max(0, left - s.quiet);
   return (win + 0.0005) * phi((s.limit - 2 - risk - doubt(s).total) / 11) * rest;
 }
-const copy = s => ({ ...s, places: s.places.map(p => ({ ...p })), log: [], counted: s.counted.slice(), borders: [], trend: [] });
+const copy = s => ({ ...s, places: s.places.map(p => ({ ...p })), log: [], counted: s.counted.slice(), owed: s.owed.slice(), borders: [], trend: [] });
 const spots = (s, t) => (TRICKS[t].where === "country" ? [0] : s.places.map(p => p.id));
 
 // tries every move it is allowed and keeps the one that looks best

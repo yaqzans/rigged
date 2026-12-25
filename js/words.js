@@ -66,7 +66,51 @@ const MEETING = {
   singer: ["I believe in Grist. From the moment the money lands.", "That's already more loyalty than I get from Grist.", "Offer half, and a cape", "He'd have done it for just the cape."],
   teenager: ["I can make the polls say anything. I have to be home by nine.", "At your age I only stole exam papers.", "Offer him a bicycle", "A bicycle. For the whole internet. I love children."]
 };
-const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", walked: "Cheap! People are going to hear about this, Adder." };
+// Grist in public. He waves, you decide
+const PUBLIC = {
+  cow: ["smug", "I only said what everybody was thinking, Adder. It's a very square cow."],
+  debate: ["win", "She's got facts, Adder. A whole folder of them. Is that allowed?"],
+  buses: ["worry", "They all want to get to work, Adder, and they're looking at me. Do I drive the bus?"],
+  storm: ["worry", "There's a sheep in a tree, Adder. What does a president say to a sheep in a tree?"],
+  wedding: ["win", "I've written forty pages for my brother's wedding, Adder. Thirty are about me."],
+  lost: ["win", "These lovely people think I'm Lind, Adder. Should I tell them?"]
+};
+
+// people you paid in full owe you a favour: who, what you get, and why it may be no use yet
+const FAVOUR = {
+  donor: ["The man with the bag", "Another 8k, and no questions", ""],
+  aide: ["Grist's assistant", "She loses a folder. Less trouble with paperwork", "There's no paperwork to lose yet"],
+  boat: ["The Lantern's editor", "One front page about you is forgotten", "No front pages about you yet"],
+  photo: ["The photographer", "Half the videos of scared voters get deleted", "Nobody has filmed anything yet"],
+  singer: ["Glitter Dave", "A free concert. Up half a point everywhere", ""],
+  teenager: ["The teenager", "The tip line crashes, and witnesses give up", "No witnesses yet"]
+};
+
+// nobody knows who Adder is. That's what makes the stories so good
+const RUMOURS = [
+  { id: "first", hint: "Win an election", text: "Adder once made Bolo Grist president of somewhere. Nobody can explain how." },
+  { id: "perfect", hint: "Win with three stars", text: "There was an election without a single fingerprint. The investigators framed the empty folder." },
+  { id: "close", hint: "Win with 95 doubt or more", text: "The investigators stopped counting at 99 and went to lunch. Adder paid for the lunch." },
+  { id: "honest", hint: "Win using nothing but rallies and deals", text: "Adder won one honestly, for a bet. He still won't talk about it." },
+  { id: "seen", hint: "Win after cheating right in front of Nell", text: "Nell Quill was standing next to Adder when it happened. She described him as \"some man\"." },
+  { id: "haggle", hint: "Haggle successfully twice in one campaign", text: "Adder bought a pop star for half price, and got change." },
+  { id: "favours", hint: "Win after calling in two favours", text: "Everybody owes Adder something. That's why nobody remembers him." },
+  { id: "hard", hint: "Win on Hard", text: "They sent the good investigators once. They work for Adder now." },
+  { id: "daily", hint: "Win a daily challenge", text: "Adder reads the paper every morning, to see what he did." },
+  { id: "hunter", hint: "Solve five cases for Nell", text: "Somebody keeps sending Nell the names of other fixers. Beautiful handwriting." },
+  { id: "five", hint: "Win all five countries", text: "Five countries have the same president, and not one of them voted for him." },
+  { id: "interview", hint: "Meet Nell, after winning all five countries", text: "One man says he met Adder. His description matches a duck." }
+];
+
+// the ending: Nell asks about Adder, and you make it all up from the things in her office
+const THINGNAME = { calendar: "Duck calendar", poster: "Holiday poster", boat: "Picture of a boat", kettle: "Kettle", mug: "Mug", plant: "Plant" };
+const INTERVIEW = [
+  { ask: "So you met Adder. What's his real name?", calendar: "Drake. Something Drake. Cold eyes, but a very good swimmer.", poster: "Sock. His friends called him Lost.", boat: "Skipper. Just Skipper. He never explained it.", kettle: "Mr Steam. He had a bit of a temper.", mug: "Tick. T, I, C, K. It's foreign.", plant: "Fern. Which is unusual for a man." },
+  { ask: "Where did you meet him?", calendar: "By a pond, in December. I remember, because it said December.", poster: "On a beach. One palm tree, very bright sun. It never moved.", boat: "At sea. Lovely day. There was a frame around the whole thing.", kettle: "In a kitchen. There was so much steam that I never saw his face.", mug: "At a breakfast. He hardly said a word. He was very full.", plant: "In a garden centre, behind the big leaves." },
+  { ask: "What does he look like?", calendar: "Orange. Small beak. I mean nose. Small nose.", poster: "Tanned. A bit faded. Peeling at one corner.", boat: "Tall, thin, big white shirt. Leans when it's windy.", kettle: "Short, round, silver hair. Whistles when he's angry.", mug: "Yellow jacket. One ear. It sticks out.", plant: "Green around the edges. Somebody should give him some water." },
+  { ask: "And where is he now?", calendar: "Gone south for the winter. They all do.", poster: "Lost Sock. It's half price until March.", boat: "Out at sea, Miss Quill. You'll never catch him.", kettle: "Cooling down somewhere.", mug: "In a cupboard, I expect.", plant: "Near a window. He'd want the light." }
+];
+const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", walked: "Cheap! People are going to hear about this, Adder.", calm: "I'm counting on it. Nobody ever believes the people who talk." };
 
 const FINDING = {
   polls: ["Results that beat the polls", "Grist did far better than any poll said he would.", "Pollsters are always wrong"],
@@ -102,7 +146,9 @@ const ADDER = {
   shut: "Patience. Win {p} first. Or fail there three times, and I'll pretend you didn't.",
   daily: "One new map a day, the same for everybody. So you can lose to your friends in person.",
   hunt: "Work for the reporter? Two-faced, sneaky, disloyal. I'm so proud of you.",
+  nell: "Nell wants a chat with somebody who once met Adder. I'll leave my cap at home.",
   how: "You'd like instructions? For crime? Adorable.",
+  rumours: "A terrible likeness. I'm very pleased with it.",
   mute: "Music covers the sound of shredding.",
   level: { easy: "Easy. For those who fear prison.", normal: "Normal. The usual amount of lawyers.", hard: "Hard. I'll pack a bag, just in case." }
 };

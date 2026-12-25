@@ -1,7 +1,7 @@
 // Bots that look for tricks that are too strong. Run: node check/bots.js [games] [level]
 const fs = require("fs"), path = require("path");
 const E = new Function(["engine", "bot", "detective"].map(f => fs.readFileSync(path.join(__dirname, "../js/" + f + ".js"), "utf8")).join("\n") +
-  "; return { RULES, LEVELS, COUNTRIES, TRICKS, DILEMMAS, POINTS, newgame, votes, now, tally, enough, doubt, trail, storyrisk, allowed, act, answer, affordable, endweek, countnext, counted, results, canblame, blame, deny, proven, inpower, stars, pack, unpack, cost, dump, sum, honest, dice, outlook, copy, clever, playout, opencase, crimes, look, accuse, LOOKS, fresh, clear, cracked, DEALS };")();
+  "; return { RULES, LEVELS, COUNTRIES, TRICKS, DILEMMAS, POINTS, newgame, votes, now, tally, enough, doubt, trail, storyrisk, allowed, act, answer, affordable, endweek, countnext, counted, results, canblame, blame, deny, proven, inpower, stars, pack, unpack, cost, dump, sum, honest, dice, outlook, copy, clever, playout, opencase, crimes, look, accuse, LOOKS, fresh, clear, cracked, DEALS, FAVOURS, callin };")();
 const { COUNTRIES, outlook, copy, clever } = E;
 const random = set => (s, R) => { const m = []; for (const t of set) if (E.TRICKS[t].where !== "night") for (const i of (E.TRICKS[t].where === "country" ? [0] : s.places.map(p => p.id))) if (E.allowed(s, t, i)) m.push([t, i]); return m.length ? m[Math.floor(R() * m.length)] : null; };
 
@@ -11,7 +11,11 @@ function game(country, level, seed, bot, set, wise = true) {
   while (s.phase === "campaign") {
     // HAGGLE=1 haggles over every deal, to see whether that is too good
     if (process.env.HAGGLE && E.DEALS[s.dilemma] && E.affordable(s, 2)) { E.answer(s, 2); note("haggle"); }
+    if (process.env.PAY && E.DEALS[s.dilemma] && E.affordable(s, 0)) E.answer(s, 0);
     if (s.dilemma) { const v = [0, 1].map(k => { if (!E.affordable(s, k)) return -1; if (!wise) return R(); const c = copy(s), m = c.money; E.answer(c, k); return outlook(c) * (1 + 0.004 * (c.money - m) + 0.05 * (c.moves - s.moves)); }); E.answer(s, v[1] > v[0] ? 1 : 0); }
+    // favours are used as soon as they help (NOFAVOURS=1 leaves them alone)
+    if (wise && !process.env.NOFAVOURS) for (const f of s.owed.slice()) { const c = copy(s); E.callin(c, f); if (outlook(c) * (1 + 0.004 * (c.money - s.money)) > outlook(s) * 1.03) { E.callin(s, f); note("favour"); } }
+    // PAY=1 pays everybody, to collect favours
     let m, k = 0; while (k++ < 9 && (m = bot(s, R))) { E.act(s, ...m); note(m[0]); }
     E.endweek(s);
   }

@@ -3,7 +3,7 @@
 let k, view, last, friend;
 
 function opened(state, fromfriend) {
-  s = state; k = opencase(s, fromfriend ? "normal" : save.level); friend = fromfriend; chosen = null; view = "polls"; last = null; daily = null;
+  whispers = []; s = state; k = opencase(s, fromfriend ? "normal" : save.level); friend = fromfriend; chosen = null; view = "polls"; last = null; daily = null;
   hide(); scrollTo(0, 0); drawcase();
   show(`<div class="brief"><div class="who">${nell()}</div><div><p class="kick">${friend ? "A friend sent you this one" : "A new case"}</p><h2>Grist won ${COUNTRIES[s.country].name}. How?</h2>
     <p>I'm Nell Quill, and I don't believe a word of it. You have <b>${plural(k.days, "day")}</b>. ${friend ? "Your friend" : "Somebody"} cheated, probably, and we need <b>${plural(Math.max(1, k.need), "proof")}</b> to print it.</p>
@@ -66,7 +66,7 @@ function caseover() {
   }[k.over];
   return `<div class="over ${good ? "won" : ""}"><div class="who">${good ? grist("lose") : grist("win")}</div><div class="stamp">${{ caught: "Caught", cleared: "Innocent", sacked: "Fired", fooled: "Fooled" }[k.over]}</div><p>${text}</p></div>
     <div class="book"><h3>What really happened</h3>${k.all.length ? k.all.map(c => `<p class="${k.found.includes(c) ? "" : "missed"}">${crimename(c)}${k.found.includes(c) ? "" : " <i>you missed this</i>"}</p>`).join("") : "<p>Nothing at all. Grist simply won.</p>"}</div>
-    <div class="after">${friend ? `<button type="button" class="pick" id="tell">Copy your result</button><button type="button" class="go" id="back">Rig one back</button>` : `<button type="button" class="go" id="again">Another case</button>`}<button type="button" class="pick" id="home">Menu</button></div>`;
+    <div class="after">${whispered()}${friend ? `<button type="button" class="pick" id="tell">Copy your result</button><button type="button" class="go" id="back">Rig one back</button>` : `<button type="button" class="go" id="again">Another case</button>`}<button type="button" class="pick" id="home">Menu</button></div>`;
 }
 
 function drawcase() {
@@ -94,6 +94,6 @@ function drawcase() {
   follow(); focus();
 }
 function settle(noise) {
-  if (k.over) { chosen = null; save.cases++; if (cracked(k)) save.solved++; keep(); setTimeout(() => sound(cracked(k) ? "win" : "lose"), 250); scrollTo(0, 0); }
+  if (k.over) { chosen = null; save.cases++; if (cracked(k)) save.solved++; if (save.solved >= 5) hear("hunter"); keep(); setTimeout(() => sound(cracked(k) ? "win" : "lose"), 250); scrollTo(0, 0); }
   sound(noise); drawcase();
 }

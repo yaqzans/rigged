@@ -136,7 +136,7 @@ function newgame(country, level, seed) {
   const s = {
     country, level, seed, chance, places: [], week: 1, moves: RULES.moves, money: LEVELS[level].money, limit: RULES.limit,
     phase: "campaign", fake: 0, polls: 0, tv: 0, redraws: 0, smears: 0, quiet: 0, judges: 0, papers: 0, map: 0, stories: 0,
-    hushed: 0, nell: Math.floor(chance() * 12), stuffs: 0, vans: 0, counted: [], dilemma: null, had: [], borders: [], log: [], trend: []
+    hushed: 0, nell: Math.floor(chance() * 12), stuffs: 0, vans: 0, counted: [], owed: [], called: 0, haggled: 0, seen: 0, dilemma: null, had: [], borders: [], log: [], trend: []
   };
   // Grist always starts behind
   do {
@@ -247,7 +247,7 @@ function act(s, t, i = 0) {
   if (t === "hush") { p.witnesses *= T.keeps; p.videos *= T.keeps; p.hushed = true; s.hushed = s.week; }
   if (t === "stuff") { p.stuffed += T.gain; p.boxes += T.trail + 2 * s.stuffs; s.stuffs++; }
   if (t === "van") { p.lost = T.gain; p.boxes += T.trail + 3 * s.vans; s.vans++; }
-  if (watched) { s.stories++; p.support -= 0.015; out.caught = true; }
+  if (watched) { s.seen++; s.stories++; p.support -= 0.015; out.caught = true; }
   s.log.push(T.code + "abcdefghijkl"[i]);
   return out;
 }
@@ -255,6 +255,21 @@ function act(s, t, i = 0) {
 // some dilemmas are a deal with somebody, and a deal can be haggled over. What the better price would be:
 const DEALS = { donor: 20, aide: -5, boat: -4, photo: -4, singer: -5, teenager: -2 };
 const HAGGLE = { luck: 0.55, talk: 4 };   // when it goes wrong they walk out, and talk
+// pay the full price and they owe you a favour, to be used once, whenever you like
+const FAVOURS = {
+  donor: s => { s.money += 8; s.papers += 3; },
+  aide: s => { s.papers = Math.max(0, s.papers - 5); },
+  boat: s => { s.stories = Math.max(0, s.stories - 1); },
+  photo: s => s.places.forEach(p => { p.videos *= 0.5; }),
+  singer: s => s.places.forEach(p => { p.support += 0.005; p.poll += 0.005; }),
+  teenager: s => s.places.forEach(p => { p.witnesses *= 0.6; })
+};
+const FAVOURCODE = Object.keys(FAVOURS);
+function callin(s, who) {
+  FAVOURS[who](s);
+  s.owed = s.owed.filter(x => x !== who); s.called++;
+  s.log.push("f" + FAVOURCODE.indexOf(who));
+}
 
 // what answer k would do: 0 or 1, or 2 to haggle. Haggling is a gamble, decided by the election's own dice
 function outcome(s, k) {
@@ -271,6 +286,8 @@ function answer(s, k) {
   for (const p of s.places) { p.support += (e.support || 0) + (e[p.kind] || 0); p.poll += (e.support || 0) + (e[p.kind] || 0) + (e.fake || 0); }
   s.fake += e.fake || 0;
   if (e.nell) s.nell = -1;
+  if (e.worked) s.haggled++;
+  if (k === 0 && DEALS[s.dilemma]) s.owed.push(s.dilemma);
   s.dilemma = null;
   s.log.push("e" + k);
   return e;
@@ -370,6 +387,7 @@ function unpack(code) {
     for (const m of moves) {
       if (m === "..") endweek(s);
       else if (m === "cc") countnext(s);
+      else if (m[0] === "f") { if (s.phase !== "campaign" || s.dilemma || !s.owed.includes(FAVOURCODE[m[1]])) return null; callin(s, FAVOURCODE[m[1]]); }
       else if (m[0] === "e" && s.dilemma) { if (m[1] === "2" && !DEALS[s.dilemma]) return null; answer(s, +m[1]); }
       else { const i = "abcdefghijkl".indexOf(m[1]); if (!allowed(s, tricks[m[0]], i)) return null; act(s, tricks[m[0]], i); }
     }

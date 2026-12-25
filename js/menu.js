@@ -13,10 +13,11 @@ function menu() {
   const saved = save.current && unpack(save.current.code), nextup = IDS.filter(unlocked).find(c => !save.stars[c + "." + save.level]);
   const here = saved ? saved.country : nextup || null, first = !Object.keys(save.tries).length;
   const all = IDS.every(c => GRADES.some(g => save.stars[c + "." + g]));
-  const main = saved ? ['id="resume"', "Continue in " + COUNTRIES[saved.country].name] : ['id="play"', first ? "Get him elected" : "Play " + COUNTRIES[nextup || IDS[0]].name];
+  const talk = all && !save.rumours.interview;
+  const main = talk && !saved ? ['id="nell"', "Nell wants to see you"] : saved ? ['id="resume"', "Continue in " + COUNTRIES[saved.country].name] : ['id="play"', first ? "Get him elected" : "Play " + COUNTRIES[nextup || IDS[0]].name];
   const focus = keepfocus();
   app.className = "menu"; app.innerHTML = `<h1 class="unseen">Rigged</h1>` + room(innerWidth < 900, main, here);
-  const line = first ? ADDER.first : all ? ADDER.done : ADDER.again[Math.floor(Math.random() * ADDER.again.length)];
+  const line = first ? ADDER.first : talk ? ADDER.nell : all ? ADDER.done : ADDER.again[Math.floor(Math.random() * ADDER.again.length)];
   const say = t => { $("speech").textContent = t; }; say(line);
   const press = (b, act, remark) => {
     b.addEventListener("click", act);
@@ -25,6 +26,7 @@ function menu() {
   };
   const on = (id, act, remark) => { const b = $(id); if (b) press(b, act, remark); };
   on("play", () => campaign(nextup || IDS[0], save.level)); on("resume", () => resume(saved));
+  on("nell", interview); on("rumours", rumours, ADDER.rumours);
   on("how", howto, ADDER.how); on("daily", () => campaign(...todays(), today()), ADDER.daily); on("hunt", newcase, ADDER.hunt);
   on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, ADDER.mute);
   const redo = () => { const y = scrollY; menu(); scrollTo(0, y); };
@@ -41,12 +43,57 @@ function resume(state) {
   begin(state, save.current.daily);
   report("Grist campaign returns from a short nap");
   drawgame();
-  if (s.dilemma) { paper = { week: s.week - 1, main: "Grist campaign returns from a short nap", small: [], visits: "Lind did not nap" }; if (MEETING[s.dilemma]) meeting(); else frontpage(false); }
+  if (s.dilemma) { meeting(); }
+}
+
+// what people say about you
+function rumours() {
+  const n = RUMOURS.filter(r => save.rumours[r.id]).length;
+  show(`<div class="file"><h2>What they say about Adder</h2><p class="sub">${n ? `${n} of ${RUMOURS.length} rumours going round. Nobody has a picture.` : "Nothing yet. Give them something to talk about."}</p><ol>${RUMOURS.map(r => save.rumours[r.id] ? `<li>${r.text}</li>` : `<li class="not">${r.hint}</li>`).join("")}</ol>
+    ${save.rumours.interview ? '<button type="button" class="pick" id="again">Talk to Nell again</button>' : ""}<button type="button" class="go" id="ok">Close</button></div>`, () => {});
+  $("ok").onclick = () => { hide(); sound("tap"); }; if ($("again")) $("again").onclick = interview;
+}
+
+// the ending. Nell asks who Adder is, and you look around the room for answers
+function interview() {
+  const used = [], said = [];
+  app.className = "scene"; hide(); scrollTo(0, 0);
+  const draw = (picture, talk, rest) => { app.innerHTML = `<div class="stagebox">${picture}<div class="talk">${talk.map(([who, t]) => `<p class="${who}">${t}</p>`).join("")}</div>${rest}</div>`; };
+  const next = (t, act) => { $("ok").onclick = () => { sound("tap"); act(); }; };
+  const go = t => `<button type="button" class="go" id="ok">${t}</button>`;
+  draw(office([]), [["left", "Thanks for coming in. I'm writing about Adder, and you're the only person who says he met him."], ["them", "Only once, Miss Quill. I actually came about the toaster."]], go("Sit down"));
+  next("", () => ask(0));
+  function ask(q) {
+    draw(office(used, { asking: true }), [["left", INTERVIEW[q].ask]], `<p class="hint">Quick, make something up. Look around her office.</p><div class="things">${Object.keys(THINGS).filter(t => !used.includes(t)).map(t => `<button type="button" class="charge" data-pick="${t}">${THINGNAME[t]}</button>`).join("")}</div>`);
+    const pick = t => {
+      if (used.includes(t)) return;
+      used.push(t); said.push(INTERVIEW[q][t]); sound("stamp");
+      draw(office(used), [["left", INTERVIEW[q].ask], ["them", INTERVIEW[q][t]]], go(q < 3 ? "She writes it down" : "She closes her notebook"));
+      next("", () => (q < 3 ? ask(q + 1) : leave()));
+    };
+    app.querySelectorAll("[data-pick]").forEach(b => { b.onclick = () => pick(b.dataset.pick); });
+    app.querySelectorAll("[data-thing]").forEach(b => { b.addEventListener("click", () => pick(b.dataset.thing)); b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(b.dataset.thing); } }); });
+  }
+  function leave() {
+    draw(office(used), [["left", "This is wonderful. I'm sorry, I never asked your name."], ["them", "Oh, nobody. Good luck finding him."]], go("Leave quietly"));
+    next("", () => look(0));
+  }
+  // one by one, she sees it
+  function look(n) {
+    if (n >= used.length) return end();
+    draw(office(used, { lit: used[n], gone: true }), [["left", said[n]]], `<p class="hint">${["Nell looks up from her notes.", "She looks at the wall.", "She looks at the wall again.", "Oh no."][n]}</p>` + go(n < 3 ? "Keep watching" : "She runs to the door"));
+    sound(n < 3 ? "count" : "bad"); next("", () => look(n + 1));
+  }
+  function end() {
+    hear("interview"); sound("win");
+    draw(`<div class="finale">${adder("win")}</div>`, [], `<h1>He came about the toaster</h1><p>You rigged five countries. The only person who ever asked about you wrote down a story about her own office, and thanked you for it.</p><p>The street was empty when she got there. There was just a flat cap missing from the coat stand.</p>${go("Back to the back room")}`);
+    next("", menu);
+  }
 }
 
 function howto() {
   show(`<div class="how"><h2>How to play</h2>
-    <div class="step"><div class="who">${grist("smug")}</div><p><b>You are Adder. You fix elections.</b> Your client is Bolo Grist, and nobody likes him. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
+    <div class="step"><div class="who">${grist("smug")}</div><p><b>You are Adder. You fix elections.</b> Your client is Bolo Grist, and nobody likes him. He shakes the hands, you make the deals. You have seven weeks and two moves a week. Tap a district to spend them. Every country counts votes in its own way.</p></div>
     <div class="step"><div class="who">${nell()}</div><p><b>Don't get caught.</b> Everything dirty leaves evidence, shown as red dots. Nell Quill visits a different district each week. Cheat where she is and it counts double.</p></div>
     <div class="step"><div class="who">${lind()}</div><p><b>Win by a little.</b> After the count, investigators add up the doubt: results that beat the polls, strange turnout, witnesses, paperwork. At 100, your win is thrown out.</p></div>
     <button type="button" class="go" id="ok">Got it</button></div>`, () => {});
