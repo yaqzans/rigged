@@ -12,7 +12,7 @@ Free, on a phone or a computer. Nothing to install, no account.</p>
 
 ## What it is
 
-You are **Adder**. You fix elections, and nobody has ever got a good picture of you. Your client is **Bolo Grist**, who wants to be
+You are **Adder**. You fix elections and make the dirty deals, so other people's hands stay clean. Your client is **Bolo Grist**, who wants to be
 president. Nobody likes him, and his rival **Ada Lind** is good at everything.
 
 You have seven weeks. Buying votes and moving borders makes winning easy. Then the investigators ask how he did it, and
@@ -20,7 +20,7 @@ if there is too much doubt, the result is thrown out. So the best win is a small
 
 <p align="center">
 <img src="docs/shots/map.png" width="49%" alt="The map in week 2, with one border already moved and the tricks you can use in a district">
-<img src="docs/shots/paper.png" width="49%" alt="The Daily Lantern, with a dilemma: Grist has insulted a cow">
+<img src="docs/shots/deal.png" width="49%" alt="Adder across the table from a pop star who believes in Grist from the moment the money lands">
 <img src="docs/shots/verdict.png" width="49%" alt="The investigators read out what they found, and you can blame the intern or deny everything">
 <img src="docs/shots/case.png" width="49%" alt="Working for Nell: a district where the result jumped far above the polls">
 </p>
@@ -30,7 +30,8 @@ if there is too much doubt, the result is thrown out. So the best win is a small
 1. **Pick a district** on the map. You get two moves a week, and the palest districts are the closest.
 2. **Choose a trick.** The button says what it wins you, what it costs and how much doubt it adds.
 3. **Watch Nell Quill.** She's a reporter, she visits a new district every week, and cheating in front of her counts double.
-4. **Read the paper.** Most weeks bring a problem with two bad answers.
+4. **Make the deals.** Most weeks bring a problem: a man with a bag, an assistant who knows too much, an insulted cow. Pay,
+   refuse, or haggle and risk them walking out and talking.
 5. **Count the votes.** On election night you can still stuff a ballot box or lose a van.
 6. **Face the investigators.** If the doubt stays under 100, he's in. The less doubt, the more stars.
 
@@ -60,7 +61,7 @@ It works on phones too, and your progress is saved in your browser.
 <p align="center">
 <img src="docs/shots/phone-home.png" width="200" alt="The back room on a phone">
 <img src="docs/shots/phone-map.png" width="200" alt="Choosing a trick on a phone">
-<img src="docs/shots/phone-case.png" width="200" alt="Investigating a district on a phone">
+<img src="docs/shots/phone-deal.png" width="200" alt="A meeting with a man and his bag, on a phone">
 <img src="docs/shots/phone-end.png" width="200" alt="Elected, with three stars">
 </p>
 

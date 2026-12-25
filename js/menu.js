@@ -41,7 +41,7 @@ function resume(state) {
   begin(state, save.current.daily);
   report("Grist campaign returns from a short nap");
   drawgame();
-  if (s.dilemma) { paper = { week: s.week - 1, main: "Grist campaign returns from a short nap", small: [], visits: "Lind did not nap" }; frontpage(false); }
+  if (s.dilemma) { paper = { week: s.week - 1, main: "Grist campaign returns from a short nap", small: [], visits: "Lind did not nap" }; if (MEETING[s.dilemma]) meeting(); else frontpage(false); }
 }
 
 function howto() {

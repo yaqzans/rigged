@@ -51,11 +51,22 @@ const DILEMMA = {
   buses: ["Bus strike in the cities", "Nobody can get to work. They want somebody to do something.", "Pay for free buses", "Tell them walking is patriotic"],
   storm: ["Storm hits the farms", "Roofs are missing. So are several sheep.", "Turn up with blankets", "Send a strongly worded letter to the wind"],
   photo: ["An old photo", "Somebody has a picture of young Grist wearing a 'Vote Lind' hat.", "Buy the photo", "Say it's his twin"],
-  singer: ["A singer calls", "Pop star Glitter Dave will endorse anybody for the right price.", "Pay Glitter Dave", "Hang up"],
+  singer: ["Glitter Dave drops by", "Pop star Glitter Dave will endorse anybody for the right price.", "Pay Glitter Dave", "Show him out"],
   teenager: ["A teenager with a laptop", "He says he can make the polling websites 'say whatever'. He is fourteen.", "Give him pocket money", "Tell his mother"],
   wedding: ["Grist's brother is getting married", "It's this week, and Grist is best man. He has prepared a speech.", "Let him go", "Make him miss it"],
   lost: ["Volunteers turn up", "Forty people came to help. They think this is the Lind campaign.", "Put them to work before they notice", "Charge them for parking"]
 };
+
+// Grist never makes these deals himself. Adder does: what they say, what you say, how to haggle, and how it can end
+const MEETING = {
+  donor: ["You never saw me, and you never saw this bag.", "What bag? I see a very generous cloud.", "Ask what's in the other bag", "There was a second bag. There's always a second bag."],
+  aide: ["My book is finished. It has dates in it.", "I love a book with dates. How many copies are there?", "Offer her a happier ending", "Half price, and I'm only in the footnotes now."],
+  boat: ["Lovely boat, Adder. Shame I only edit a newspaper.", "Shame your best reporter never gets a holiday.", "Offer him a smaller boat", "He took the small one. He thinks it's a big one."],
+  photo: ["I'd hate for this to end up in a newspaper.", "Everybody looks bad in that hat. How much?", "Say the light is terrible", "He's ashamed of the lighting. So it was cheap."],
+  singer: ["I believe in Grist. From the moment the money lands.", "That's already more loyalty than I get from Grist.", "Offer half, and a cape", "He'd have done it for just the cape."],
+  teenager: ["I can make the polls say anything. I have to be home by nine.", "At your age I only stole exam papers.", "Offer him a bicycle", "A bicycle. For the whole internet. I love children."]
+};
+const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", walked: "Cheap! People are going to hear about this, Adder." };
 
 const FINDING = {
   polls: ["Results that beat the polls", "Grist did far better than any poll said he would.", "Pollsters are always wrong"],

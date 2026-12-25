@@ -252,9 +252,19 @@ function act(s, t, i = 0) {
   return out;
 }
 
-// answer this week's dilemma: 0 or 1
+// some dilemmas are a deal with somebody, and a deal can be haggled over. What the better price would be:
+const DEALS = { donor: 20, aide: -5, boat: -4, photo: -4, singer: -5, teenager: -2 };
+const HAGGLE = { luck: 0.55, talk: 4 };   // when it goes wrong they walk out, and talk
+
+// what answer k would do: 0 or 1, or 2 to haggle. Haggling is a gamble, decided by the election's own dice
+function outcome(s, k) {
+  const e = DILEMMAS[s.dilemma];
+  if (k < 2) return e[k];
+  if (dice(s.seed * 31 + s.week * 977)() < HAGGLE.luck) return { ...e[0], money: DEALS[s.dilemma], worked: true };
+  return { ...(s.dilemma === "donor" ? {} : e[1]), papers: (e[1].papers || 0) + HAGGLE.talk };
+}
 function answer(s, k) {
-  const e = DILEMMAS[s.dilemma][k];
+  const e = outcome(s, k);
   s.money = Math.max(0, s.money + (e.money || 0));
   s.moves += e.moves || 0;
   s.papers += e.papers || 0;
@@ -263,8 +273,9 @@ function answer(s, k) {
   if (e.nell) s.nell = -1;
   s.dilemma = null;
   s.log.push("e" + k);
+  return e;
 }
-const affordable = (s, k) => s.money + (DILEMMAS[s.dilemma][k].money || 0) >= 0;
+const affordable = (s, k) => s.money + ((k === 2 ? DEALS[s.dilemma] : DILEMMAS[s.dilemma][k].money) || 0) >= 0;
 
 // ---------- the end of a week ----------
 
@@ -359,7 +370,7 @@ function unpack(code) {
     for (const m of moves) {
       if (m === "..") endweek(s);
       else if (m === "cc") countnext(s);
-      else if (m[0] === "e" && s.dilemma) answer(s, +m[1]);
+      else if (m[0] === "e" && s.dilemma) { if (m[1] === "2" && !DEALS[s.dilemma]) return null; answer(s, +m[1]); }
       else { const i = "abcdefghijkl".indexOf(m[1]); if (!allowed(s, tricks[m[0]], i)) return null; act(s, tricks[m[0]], i); }
     }
     return s;

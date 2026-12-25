@@ -19,7 +19,7 @@ function campaign(country, level, seed = Math.floor(Math.random() * 1e8), today 
   const start = () => { job(); $("ok").onclick = () => { hide(); sound("stamp"); }; };
   if (save.seen.adder) return start();
   // the very first time, say who you are
-  show(`<div class="calling"><p class="kick">You are</p><div class="bizcard"><b>Adder</b><span>Elections, fixed</span><small>No photographs, please</small></div><p>Nobody has ever got a good picture of you, and you'd like to keep it that way.</p><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><button type="button" class="go" id="ok">Take the job</button></div>`, () => {});
+  show(`<div class="calling"><p class="kick">You are</p><div class="bizcard"><b>Adder</b><span>Elections, fixed</span><small>No photographs, please</small></div><p>Your client is <b>Bolo Grist</b>. He's a terrible man with a lot of money, and he'd like to be president.</p><p>He shakes the hands. You make the deals, so his stay clean.</p><button type="button" class="go" id="ok">Take the job</button></div>`, () => {});
   $("ok").onclick = () => { save.seen.adder = true; keep(); sound("stamp"); start(); };
 }
 // somebody always has something to say, and it's usually a hint
@@ -75,15 +75,36 @@ const effects = e => {
 };
 
 function frontpage(hot) {
-  const d = s.dilemma, w = d && DILEMMA[d];
+  const d = s.dilemma, w = d && DILEMMA[d], deal = d && MEETING[d];
   show(`<div class="lantern"><p class="mast">The Daily Lantern</p><p class="date"><span>${COUNTRIES[s.country].name}</span><span>End of week ${paper.week}</span><span>Price: one duck</span></p>
     <h2>${paper.main}</h2><div class="lead">${hot ? nell() : s.quiet ? lind() : grist(mood())}<p>${hot ? "By Nell Quill, who saw it with her own eyes." : "Mr Grist was unavailable for comment, then available for far too long."}</p></div>
     <div class="cols"><p>${paper.visits}.</p>${paper.small.map(t => `<p>${t}.</p>`).join("")}</div></div>
-    ${d ? `<div class="dilemma"><h3>${w[0]}</h3><p>${w[1]}</p>${[0, 1].map(k => `<button type="button" class="pick" data-k="${k}" ${affordable(s, k) ? "" : "disabled"}><b>${w[2 + k]}</b><span>${affordable(s, k) ? effects(DILEMMAS[d][k]) : "Not enough money"}</span></button>`).join("")}</div>`
-      : `<button type="button" class="go" id="ok">${s.phase === "night" ? "Go to election night" : "Start week " + s.week}</button>`}`);
+    ${d && !deal ? `<div class="dilemma"><h3>${w[0]}</h3><p>${w[1]}</p>${[0, 1].map(k => choice(k, w[2 + k])).join("")}</div>`
+      : `<button type="button" class="go" id="ok">${deal ? "Somebody wants to see you" : s.phase === "night" ? "Go to election night" : "Start week " + s.week}</button>`}`);
   sound(hot ? "bad" : "tap");
-  if (d) $("sheet").querySelectorAll("[data-k]").forEach(b => { b.onclick = () => { answer(s, +b.dataset.k); report(w[0] + ". Grist's team: " + w[2 + +b.dataset.k].toLowerCase()); hide(); sound("stamp"); store(); drawgame(); }; });
+  if (deal) $("ok").onclick = meeting;
+  else if (d) $("sheet").querySelectorAll("[data-k]").forEach(b => { b.onclick = () => { decide(+b.dataset.k); hide(); }; });
   else $("ok").onclick = () => { hide(); sound("stamp"); if (s.phase === "night") report(pickline("night")); drawgame(); };
+}
+const choice = (k, title) => { const can = affordable(s, k); return `<button type="button" class="pick" data-k="${k}" ${can ? "" : "disabled"}><b>${title}</b><span>${!can ? "Not enough money" : k === 2 ? gamble() : effects(DILEMMAS[s.dilemma][k])}</span></button>`; };
+const gamble = () => { const m = DEALS[s.dilemma]; return `${m > 0 ? `You might get ${m}k` : `It might cost only ${-m}k`}. Or they walk out and talk, <b class="bad">Doubt +${HAGGLE.talk}</b>`; };
+function decide(k) {
+  const d = s.dilemma, title = k === 2 ? MEETING[d][2] : DILEMMA[d][2 + k], e = answer(s, k);
+  report(DILEMMA[d][0] + ". Your answer: " + title.toLowerCase()); sound(k === 2 ? (e.worked ? "money" : "bad") : "stamp"); store(); drawgame();
+  return e;
+}
+
+// a deal across the table, so Grist's hands stay clean
+function meeting() {
+  const d = s.dilemma, w = DILEMMA[d], m = MEETING[d];
+  const room = (look, them, you, rest) => show(`${meetingroom(d, look)}<div class="talk">${them ? `<p class="them">${them}</p>` : ""}${you ? `<p class="you">${you}</p>` : ""}</div>${rest}`);
+  room("smug", m[0], m[1], `<div class="dilemma"><h3>${w[0]}</h3>${choice(0, w[2])}${choice(2, m[2])}${choice(1, w[3])}</div>`);
+  sound("tap");
+  $("sheet").querySelectorAll("[data-k]").forEach(b => { b.onclick = () => {
+    const k = +b.dataset.k, e = decide(k), lost = k === 2 && !e.worked;
+    room(lost ? "worry" : k === 1 ? "smug" : "win", lost ? AFTER.walked : "", lost ? "" : k === 2 ? m[3] : k ? AFTER.no : AFTER.yes, `<p class="sub">${effects(e)}.</p><button type="button" class="go" id="ok">Back to the campaign</button>`);
+    $("ok").onclick = () => { hide(); sound("stamp"); };
+  }; });
 }
 
 function count() {
@@ -178,7 +199,7 @@ function ending() {
   if (!s.won) return `<div class="over"><div class="who">${lind()}</div><h2>Lind wins</h2>${says("lost", "lose")}<p>${w.lose} Grist ended on ${["total", "graduates"].includes(c.law) ? counted(s).toFixed(1) + "% of the vote" : plural(counted(s), c.law === "points" ? "point" : "district") + ", and needed " + c.need}.</p></div>` + after(false);
   const list = s.findings.slice(0, heard + 1), last = heard >= s.findings.length, f = s.findings[heard];
   const rows = list.map((x, k) => `<div class="finding ${k === heard ? "now" : ""}"><div><b>${FINDING[x.kind][0]}</b><span>${k === heard ? FINDING[x.kind][1] : x.blamed ? "An intern has been fired for this." : x.denied ? (x.denied === "worked" ? "Denied, and they believed it." : "Denied. That made it worse.") : FINDING[x.kind][1]}</span></div><em>+${Math.round(x.points)}</em></div>`).join("");
-  if (!last) return `<h2>You won. Now the investigators</h2>${rows}<div class="answer"><button type="button" class="go" id="next">${heard + 1 === s.findings.length ? "Hear the verdict" : "Next finding"}</button>
+  if (!last) return `<h2>You won. Now the investigators</h2>${rows}<div class="advice"><div class="who">${adder(proven(s, heard + 1) > s.limit * 0.75 ? "worry" : "smug")}</div><p>${FINDING[f.kind][2]}.</p></div><div class="answer"><button type="button" class="go" id="next">${heard + 1 === s.findings.length ? "Hear the verdict" : "Next finding"}</button>
       <button type="button" class="pick" id="blame" ${canblame(s) && !f.denied ? "" : "disabled"}><b>Blame the intern</b><span>${s.blamed ? "You only had one intern" : s.money < BLAME ? `Costs ${BLAME}k, and you're broke` : `Costs ${BLAME}k. This finding counts half`}</span></button>
       <button type="button" class="pick" id="deny" ${s.denied || f.blamed ? "disabled" : ""}><b>Deny everything</b><span>${s.denied ? "You can't deny two things" : "It shrinks or grows by about half. Works once"}</span></button></div>`;
   const ok = inpower(s), n = stars(s);
