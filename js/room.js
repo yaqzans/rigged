@@ -270,9 +270,9 @@ function room(tall, main, here) {
       ${clock(508, 118, 1)}${poke("cash", 424, 646, "Cash", cash(0, 0))}${poke("toaster", 536, 676, "Toaster", gift(0, 0))}${fish(464, 742, 0.86)}${fly(231, 74)}${mouse(604)}${radio(676, 664, 0.92)}${note(772, 646, 5, 0.86)}${lantern(866, 558, -4, 0.92)}${folder(1090, 546, 4, 0.92)}</svg>`;
   }
   const at = { brovenia: [104, 700, -3], pellaria: [286, 706, 3], voltania: [104, 868, 2], scholia: [286, 876, -3], obligia: [232, 1040, 1] };
-  return `<svg class="room" viewBox="0 0 390 1450" fill="${INK}">${stripes(440)}<path d="M170 60L-60 440H450L220 60z" fill="#ffe9a0" opacity=".17"/>
+  return `<svg class="room" viewBox="0 0 390 1500" fill="${INK}">${stripes(440)}<path d="M170 60L-60 440H450L220 60z" fill="#ffe9a0" opacity=".17"/>
     ${lamp(195)}${sign(195, 112, 0.74)}${bubble(16, 178, 358, 76, "M116 252L128 274L150 252", 16.5)}${poster(270, 278, 98, 4)}${put(adder(), 14, 256, 212)}${desk(440)}
     ${button(main[0], 20, 464, 350, 62, 24, main[1])}${levels(20, 538, 350, 40, 17)}
     ${board(8, 594, 374, 540)}${IDS.map(c => photo(c, ...at[c], 0.8, true, c === here)).join("")}
-    ${wanted(16, 1000, -3, 0.7)}${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${poke("toaster", 256, 1398, "Toaster", gift(0, 0, 0.88))}${fish(243, 447, 0.6)}${fly(195, 74)}${mouse(452)}</svg>`;
+    ${wanted(16, 1000, -3, 0.7)}${lantern(12, 1158, -3, 0.82)}${folder(204, 1150, 3, 0.82)}${radio(24, 1396, 0.84)}${note(150, 1344, -3, 0.72)}${poke("toaster", 256, 1398, "Toaster", gift(0, 0, 0.88))}${fish(243, 447, 0.6)}${clock(38, 292, 0.72)}${poke("cash", 150, 1466, "Cash", `<g transform="scale(.85)">${cash(0, 0)}</g>`)}${fly(195, 74)}${mouse(452)}</svg>`;
 }

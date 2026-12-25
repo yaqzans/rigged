@@ -27,7 +27,7 @@ function menu() {
   const on = (id, act, remark) => { const b = $(id); if (b) press(b, act, remark); };
   on("play", () => campaign(nextup || IDS[0], save.level)); on("resume", () => resume(saved));
   on("nell", interview); on("rumours", rumours, ADDER.rumours);
-  on("how", howto, ADDER.how); on("daily", () => campaign(...todays(), today()), ADDER.daily); on("hunt", newcase, ADDER.hunt);
+  on("how", howto, ADDER.how); on("daily", () => afresh(() => campaign(...todays(), today())), ADDER.daily); on("hunt", newcase, ADDER.hunt);
   on("mute", () => { save.sound = !save.sound; keep(); redo(); sound("tap"); }, ADDER.mute);
   const redo = () => { const y = scrollY; menu(); scrollTo(0, y); };
   let quiet;
@@ -38,16 +38,30 @@ function menu() {
   app.querySelectorAll("[data-level]").forEach(b => press(b, () => { save.level = b.dataset.level; keep(); sound("tap"); redo(); }, ADDER.level[b.dataset.level]));
   app.querySelectorAll("[data-land]").forEach(b => {
     const c = b.dataset.land, shut = ADDER.shut.replace("{p}", COUNTRIES[IDS[IDS.indexOf(c) - 1]]?.name);
-    if (unlocked(c)) press(b, () => campaign(c, save.level), ADDER.land[c]);
+    if (unlocked(c)) press(b, () => afresh(() => campaign(c, save.level)), ADDER.land[c]);
     else press(b, () => { say(shut); sound("bad"); b.classList.remove("no"); b.getBBox(); b.classList.add("no"); }, shut);
   });
   focus(); fullwire();
 }
 
+// starting something new would throw away the campaign you're in, so ask first
+function afresh(go) {
+  const old = save.current && unpack(save.current.code);
+  if (!old) return go();
+  show(`<h2>You're still busy in ${COUNTRIES[old.country].name}</h2><p>If you start something new, that campaign is gone. Nobody will ever find it. You're good at that.</p>
+    <button type="button" class="go" id="stay">Go back to ${COUNTRIES[old.country].name}</button><button type="button" class="pick" id="drop" style="margin-top:8px"><b>Start something new</b><span>The old one never happened</span></button>`, () => {});
+  $("stay").onclick = () => { hide(); resume(old); }; $("drop").onclick = () => { hide(); go(); };
+}
 function resume(state) {
-  begin(state, save.current.daily);
+  const old = save.current;
+  begin(state, old.daily);
+  // what you already told the investigators can't be taken back
+  for (const [what, n] of old.said || []) if (s.findings?.[n]) { heard = n; if (what === "blame" && canblame(s)) blame(s, n); if (what === "deny" && !s.denied) deny(s, n); }
+  if (s.phase === "investigation" && s.won) heard = Math.min(old.heard || 0, s.findings.length);
+  s.said = old.said || [];
   report("Grist campaign returns from a short nap");
   drawgame();
+  if (s.phase === "investigation" && s.won && heard >= s.findings.length) { finish(); drawgame(); }
   if (s.dilemma) { meeting(); }
 }
 
@@ -56,7 +70,7 @@ function rumours() {
   const n = RUMOURS.filter(r => save.rumours[r.id]).length;
   show(`<div class="file"><h2>What they say about Adder</h2><p class="sub">${n ? `${n} of ${RUMOURS.length} rumours going round. Nobody has a picture.` : "Nothing yet. Give them something to talk about."}</p><ol>${RUMOURS.map(r => save.rumours[r.id] ? `<li>${r.text}</li>` : `<li class="not">${r.hint}</li>`).join("")}</ol>
     <h3>How it ended</h3><p class="sub">${[...Object.entries(CAUGHT), ...Object.entries(BEATEN)].map(([id, f]) => save.ends[id] ? f.end : "?").join(" · ")}</p>
-    ${save.rumours.interview ? '<button type="button" class="pick" id="again">Talk to Nell again</button>' : ""}<button type="button" class="go" id="ok">Close</button></div>`, () => {});
+    ${IDS.every(c => GRADES.some(g => save.stars[c + "." + g])) ? `<button type="button" class="pick" id="again">${save.rumours.interview ? "Talk to Nell again" : "Nell wants to see you"}</button>` : ""}<button type="button" class="go" id="ok">Close</button></div>`, () => {});
   $("ok").onclick = () => { hide(); sound("tap"); }; if ($("again")) $("again").onclick = interview;
 }
 
@@ -120,13 +134,13 @@ let resized = shapeof();
 addEventListener("resize", () => { if (shapeof() === resized) return; resized = shapeof(); if (app.classList.contains("case")) drawcase(); else if (app.classList.contains("menu")) menu(); else if (app.classList.contains("game")) drawgame(); });
 
 function open() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch {}
   if (h.startsWith("case=")) {
     let state = null; try { state = unpack(h.slice(5)); } catch {}
     if (state && state.phase === "investigation" && state.won) return opened(state, true);
     menu(); show(`<h2>That link is broken</h2><p>Part of it went missing, possibly into a lake. Ask your friend to copy it again.</p><button type="button" class="go" id="ok">OK</button>`, () => {}); $("ok").onclick = hide; return;
   }
-  if (h === "daily") { menu(); campaign(...todays(), today()); return; }
+  if (h === "daily") { menu(); afresh(() => campaign(...todays(), today())); return; }
   menu();
 }
 addEventListener("hashchange", () => { if (location.hash.length > 1) open(); });

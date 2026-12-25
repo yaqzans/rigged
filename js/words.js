@@ -342,7 +342,7 @@ const RUMOURS = [
   { id: "tape", hint: "Steal back the tape", text: "There was a video once. Now there's a very crunchy toaster." },
   { id: "rich", hint: "Finish an election with 60k", text: "Adder ended an election with more money than the country." },
   { id: "ruined", hint: "Burn down a whole country", text: "Adder once divided a country so well that there was nothing left to divide." },
-  { id: "poker", hint: "Poke ten different things that aren't your business", text: "Adder once stopped in the middle of a coup to say hello to a duck." },
+  { id: "poker", hint: "Poke nine different things that aren't your business", text: "Adder once stopped in the middle of a coup to say hello to a duck." },
   { id: "endings", hint: "See eight different endings", text: "There are at least eight stories about how Adder ended. He wrote most of them." },
   { id: "five", hint: "Win all five countries", text: "Five countries have the same president, and not one of them voted for him." },
   { id: "interview", hint: "Meet Nell, after winning all five countries", text: "One man says he met Adder. His description matches a duck." }
@@ -376,7 +376,7 @@ const BLOCKED = {
   neighbours: "All its neighbours like Grist more", buys: "Everyone here has enough toasters", scares: "They are already hiding", clean: "Nothing to clean up here",
   nell: "Not while Nell is here", hushed: "Once a week", stuffs: "You are out of spare ballots", vans: "You are out of vans", moves: "No moves left this week",
   used: "You've done that enough", station: "You need a TV station first", nothing: "Nell has nothing on you yet", innocent: "You'd have to do something bad first",
-  money: "Not enough money", counted: "Already counted", phase: "Read the Lantern first"
+  money: "Not enough money", counted: "Already counted", sunk: "That van is already in the lake", phase: "Read the Lantern first"
 };
 
 // What Adder mutters in the back room. That's you.
@@ -420,4 +420,4 @@ const TALK = {
   ruined: ["grist", "I won, Adder! I'm president of the ashes!"]
 };
 
-const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator", bots: "Ran a troll farm", scandal: "Invented a scandal", coin: "Ran the GristCoin scam", charity: "Ran a fake charity", abroad: "Worked for Murkovia" };
+const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator", bots: "Ran a troll farm", scandal: "Invented a scandal", coin: "Ran the GristCoin scam", charity: "Ran a fake charity", abroad: "Worked for Murkovia", cake: "Bribed the vote counter with cake", diplomas: "Handed out fake degrees", blackout: "Turned off the cities" };

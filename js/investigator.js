@@ -50,7 +50,7 @@ function casepanel() {
   const day = (what, title, text) => { const done = !fresh(k, what, id); return `<button type="button" class="trick" data-look="${what}" ${done || !k.days ? "disabled" : ""}><b>${title}</b><em>1 day</em><span>${done ? "Done" : k.days ? text : "No days left"}</span></button>`; };
   const charge = (t, i) => { const c = t + (i === undefined ? "" : ":" + i), ok = k.found.includes(c), no = k.wrong.includes(c); return `<button type="button" class="charge ${ok ? "ok" : no ? "no" : ""}" data-charge="${c}" ${ok || no ? "disabled" : ""}>${ACCUSE[t]}${ok ? " ✓" : no ? " ✗" : ""}</button>`; };
   const mine = CRIMES.district.filter(t => own.includes(t)), whole = CRIMES.country.filter(t => own.includes(t) && (s.v > 1 || t !== "abroad"));
-  const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2>${told}${chart(p)}<p class="sub">The last poll said ${pc(p.poll)}. Turnout was ${pc(p.result.turnout)}, last time ${pc(p.turnout)}.</p>
+  const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2>${told}${chart(p)}<p class="sub">The last poll said ${pc(p.poll)}. Turnout was ${pc(p.result.turnout)}, last time ${pc(p.turnout)}.${p.result.turnout > 1 ? " That's more people than live there." : ""}</p>
       ${day("ask", "Ask around", "People may tell you what happened here")}${day("private", "Run your own poll", "Find out how many people really wanted Grist")}
       <h3>Accuse them of</h3><div class="charges">${mine.map(t => charge(t, id)).join("")}</div></div>`
     : `<div class="here empty"><h2>Pick a district</h2><p class="sub">Big jumps over the polls and odd turnout are where to start.</p></div>`;
@@ -91,7 +91,7 @@ function drawcase() {
   $("side").querySelectorAll("[data-look]").forEach(b => { b.onclick = () => { const o = look(k, b.dataset.look, chosen ?? 0); if (LOOKS[b.dataset.look] === "country") delete o.place; last = said(o); settle(o.found.length ? "money" : "tap"); }; });
   $("side").querySelectorAll("[data-charge]").forEach(b => { b.onclick = () => { const c = b.dataset.charge, ok = accuse(k, c); last = ok ? `You were right. ${crimename(c)}.` : `Wrong. ${crimename(c)}? They have an alibi and a lawyer.`; settle(ok ? "stamp" : "bad"); }; });
   on("fair", () => { clear(k); settle("stamp"); }); on("unpick", () => { chosen = null; drawcase(); });
-  on("menu", menu); on("home", menu); on("again", newcase); on("back", () => campaign(s.country, save.level));
+  on("menu", menu); on("home", menu); on("again", newcase); on("back", () => afresh(() => campaign(s.country, save.level)));
   on("tell", e => copytext(e.target, `${cracked(k) ? "I worked out how you rigged" : "You got away with rigging"} ${COUNTRIES[s.country].name}. I proved ${k.found.length} of ${k.all.length} tricks${cracked(k) ? " with " + plural(k.days, "day") + " left" : ""}.\n${link("")}`));
   follow(); focus(); fullwire();
 }

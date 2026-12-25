@@ -9,8 +9,18 @@ const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
 // ---------- saving ----------
 
-const save = Object.assign({ level: "normal", stars: {}, tries: {}, current: null, daily: {}, rumours: {}, poked: {}, ends: {}, cases: 0, solved: 0, sound: true, seen: {} },
-  (() => { try { return JSON.parse(localStorage.getItem("rigged")) || {}; } catch { return {}; } })());
+const BLANK = { level: "normal", stars: {}, tries: {}, current: null, daily: {}, rumours: {}, poked: {}, ends: {}, cases: 0, solved: 0, sound: true, seen: {} };
+// whatever is in there, only take what looks right. A damaged save must never stop the game from opening
+const save = (() => {
+  let old; try { old = JSON.parse(localStorage.getItem("rigged")); } catch {}
+  const out = structuredClone(BLANK), plain = x => x && typeof x === "object" && !Array.isArray(x);
+  if (!plain(old)) return out;
+  for (const k in BLANK) if (k === "current" ? plain(old[k]) && typeof old[k].code === "string" : plain(BLANK[k]) ? plain(old[k]) : typeof old[k] === typeof BLANK[k]) out[k] = old[k];
+  if (!GRADES.includes(out.level)) out.level = BLANK.level;
+  for (const k in out.stars) out.stars[k] = Math.min(3, Math.max(0, Math.round(+out.stars[k]) || 0));
+  for (const k of ["cases", "solved"]) out[k] = Math.max(0, Math.round(out[k]) || 0);
+  return out;
+})();
 const keep = () => { try { localStorage.setItem("rigged", JSON.stringify(save)); } catch {} };
 
 // ---------- sound, made on the spot ----------
@@ -47,11 +57,12 @@ function keepfocus() {
 // ---------- pop-up sheet ----------
 
 let closing = null;
+// while a window is open, nothing behind it can be reached
 function show(html, onclose) {
-  $("sheet").innerHTML = html; $("overlay").hidden = false; closing = onclose || null;
+  $("sheet").innerHTML = html; $("sheet").classList.remove("fatal"); $("overlay").hidden = false; app.inert = true; closing = onclose || null;
   $("sheet").scrollTop = 0; $("sheet").focus({ preventScroll: true });
 }
-function hide() { $("overlay").hidden = true; $("sheet").innerHTML = ""; }
+function hide() { $("overlay").hidden = true; app.inert = false; $("sheet").innerHTML = ""; }
 $("overlay").onclick = e => { if (e.target === $("overlay") && closing) { hide(); closing(); } };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden && closing) { hide(); closing(); } });
 
@@ -110,9 +121,19 @@ document.addEventListener("fullscreenchange", () => { const b = $("full"); if (!
 
 // ---------- poking things ----------
 
-const POKED = 10;
+const POKED = 9;
 function poked(what) {
   const l = POKE[what], n = (save.poked[what] || 0); save.poked[what] = n + 1; keep();
   if (Object.keys(save.poked).length >= POKED) hear("poker");
   return l[n % l.length];
 }
+
+// ---------- double taps ----------
+
+// the page redraws after every tap, so a second tap can land on something else. Ignore it
+let tapped = 0;
+document.addEventListener("click", e => {
+  if (!e.isTrusted) return;
+  const now = performance.now();
+  if (now - tapped < (e.detail ? 260 : 70)) { e.stopPropagation(); e.preventDefault(); } else tapped = now;
+}, true);

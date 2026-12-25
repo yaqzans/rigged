@@ -8,7 +8,7 @@ const pickline = (kind, p, q, about) => {
   const l = about ? [HEADLINES[kind][about]] : HEADLINES[kind], n = (spoken[kind] = (spoken[kind] ?? Math.floor(Math.random() * l.length)) + 1);
   return groupname(l[n % l.length].replace(/\{p\}/g, p?.name).replace(/\{q\}/g, q?.name).replace(/\{c\}/g, COUNTRIES[s.country].name));
 };
-const report = (text, big, when) => news.unshift({ when: when || (s.phase === "campaign" ? "Week " + s.week : "Election night"), text, big });
+const report = (text, big, when, kind) => news.unshift({ kind, when: when || (s.phase === "campaign" ? "Week " + s.week : "Election night"), text, big });
 
 function campaign(country, level, seed = Math.floor(Math.random() * 1e8), today = null) {
   begin(newgame(country, level, seed), today); tab = "media";
@@ -38,7 +38,7 @@ const newtricks = country => {
 };
 function begin(state, today) { s = state; daily = today; chosen = popped = null; news = []; spoken = {}; paper = null; heard = 0; whispers = []; reaction = null; hide(); scrollTo(0, 0); }
 
-const store = () => { save.current = { code: pack(s), daily }; keep(); };
+const store = () => { save.current = { code: pack(s), daily, said: s.said || [], heard }; keep(); };
 
 // ---------- playing ----------
 
@@ -61,16 +61,17 @@ function finishweek() {
   report(visits, false, when);
   let story = null;
   if (n.story !== null) { story = pickline("story", s.places[n.story]); report("LANTERN EXCLUSIVE: " + story, true, when); }
-  if (n.riot != null) report("LANTERN EXCLUSIVE: " + pickline("riot", s.places[n.riot]), true, when);
+  const riot = n.riot != null && pickline("riot", s.places[n.riot]);
+  if (riot) report("LANTERN EXCLUSIVE: " + riot, true, when, "riot");
   if (n.crash) report(pickline("crash"), false, when);
   if (n.money) { story ??= pickline("money"); if (n.story === null) report("LANTERN EXCLUSIVE: " + story, true, when); }
   const front = n.front && pickline("front");
   if (front) { story = front; report("LANTERN EXCLUSIVE: " + front, true, when); }
   if (s.ruined) { sound("lose"); finish(); return drawgame(); }
-  const caught = news.find(x => x.when === when && x.big && !x.text.endsWith(story));
+  const caught = news.find(x => x.when === when && x.big && x.kind !== "riot" && !x.text.endsWith(story));
   paper = { week: w, front: !!front, riot: n.riot, main: story || (caught ? caught.text.replace("LANTERN EXCLUSIVE: ", "") : null), small: did.slice(0, 2).map(x => x.text), visits };
   if (!paper.main) paper.main = paper.small.shift() || pickline("quiet");
-  if (n.riot != null && !front) { if (paper.main) paper.small.unshift(paper.main); paper.main = pickline("riot", s.places[n.riot]); }
+  if (riot && !front) { if (story || caught) paper.small.unshift(paper.main); paper.main = riot; }
   while (paper.small.length < 2) paper.small.push(pickline("quiet"));
   paper.small = paper.small.slice(0, 2);
   chosen = null;
@@ -83,7 +84,7 @@ const effects = e => {
   const pts = (n, where) => out.push(`${n > 0 ? "Up" : "Down"} ${Math.abs(n * 100).toFixed(1).replace(".0", "")} points ${where}`);
   if (e.support) pts(e.support, "everywhere");
   for (const [k, w] of [["city", "in cities"], ["town", "in towns"], ["farm", "on farms"]]) if (e[k]) pts(e[k], w);
-  if (e.fake) out.push("Polls look 2 points better");
+  if (e.fake) out.push(`Polls look ${plural(Math.round(e.fake * 100), "point")} better`);
   if (e.moves) out.push(e.moves > 0 ? "One extra move this week" : "One move less this week");
   if (e.nell) out.push("Nell can't catch you this week");
   if (e.papers || e.abroad) out.push(`<b class="bad">Doubt +${(e.papers || 0) + (e.abroad || 0)}</b>`);
@@ -97,7 +98,7 @@ function frontpage(hot) {
   const d = s.dilemma;
   show(`<div class="lantern"><p class="mast">The Daily Lantern</p><p class="date"><span>${COUNTRIES[s.country].name}</span><span>End of week ${paper.week}</span><span>Price: one duck</span></p>
     <h2 class="${paper.front ? "huge" : ""}">${paper.main}</h2><div class="lead">${hot ? nell() : s.quiet ? lind() : grist(mood())}<p>${paper.front ? "By Nell Quill. Three pages of evidence, and a very good photo." : hot ? "By Nell Quill, who saw it with her own eyes." : "Mr Grist was unavailable for comment, then available for far too long."}</p></div>
-    <div class="cols"><p>${paper.visits}.</p>${paper.small.map(t => `<p>${/[.?!]$/.test(t) ? t : t + "."}</p>`).join("")}</div></div>
+    <div class="cols"><p>${paper.visits}.</p>${paper.small.map(t => `<p>${/[.?!]['"]?$/.test(t) ? t : t + "."}</p>`).join("")}</div></div>
     ${s.v > 1 && s.phase === "campaign" ? `<p class="notebook">Nell's notebook: ${notes()} ${paper.front ? "A front page costs you support and a lot of doubt." : s.pages ? `${plural(s.pages, "page")} about you. ${MORE.pages} make a front page.` : "Nothing about you. Yet."}</p>` : ""}
     <button type="button" class="pick turn" id="turn"><b>Page 2</b><span>${ARTICLES[(s.seed * 3 + s.week * 3) % ARTICLES.length][0]}</span></button><button type="button" class="go" id="ok">${d ? (d === "riot" ? "Do something" : MEETING[d] ? (d === "nell" ? "Nell is at the door" : "Somebody wants to see you") : "Grist needs you") : s.phase === "night" ? "Go to election night" : "Start week " + s.week}</button>`);
   sound(hot ? "bad" : "tap");
@@ -106,7 +107,7 @@ function frontpage(hot) {
   else $("ok").onclick = () => { hide(); sound("stamp"); if (s.phase === "night") report(pickline("night")); drawgame(); };
 }
 const choice = (k, title) => { const can = affordable(s, k), said = answers(s.dilemma)[k]; return `<button type="button" class="pick" data-k="${k}" ${can ? "" : "disabled"}><b>${title}</b><span>${!can ? "Not enough money" : k === 2 && !said ? gamble() : effects(outcome(s, k)) + (k === 0 && DEALS[s.dilemma] ? ". They'll owe you a favour" : "")}</span></button>`; };
-const gamble = () => { const g = GAMBLE[s.dilemma], m = DEALS[s.dilemma]; if (g) return `${Math.round(g.luck * 100)}% chance: ${GAIN[s.dilemma][0]}. Or: ${GAIN[s.dilemma][1]}`; return `${m > 0 ? `You might get ${m}k` : `It might cost only ${-m}k`}. Or they walk out and talk, <b class="bad">Doubt +${HAGGLE.talk}</b>`; };
+const gamble = () => { const g = GAMBLE[s.dilemma], m = DEALS[s.dilemma]; if (g) return `${Math.round(g.luck * 100)}% chance: ${GAIN[s.dilemma][0]}. Or: ${GAIN[s.dilemma][1]}`; return `${m > 0 ? `You might get ${m}k` : `It might cost only ${-m}k`}. Or they walk out and talk: ${effects(refusedhaggle(s.dilemma))}`; };
 const GAIN = { island: ["+14k, and nobody can prove he was there", "+14k, the bag falls off, and somebody films it"], offer: ["+40k instead", "they leave, offended"], tape: ["no tape, no problem", "you get caught, Doubt +11, and you work for them anyway"], nell: ["she tears out both pages", "she writes a third one, and that's a front page"] };
 function decide(k) {
   const d = s.dilemma, title = groupname(k === 2 && MEETING[d]?.[2] ? MEETING[d][2] : DILEMMA[d][2 + k]), e = answer(s, k);
@@ -170,13 +171,18 @@ function count() {
   const i = countnext(s), p = s.places[i], ours = p.result.share > 0.5;
   popped = i; if (chosen === i) chosen = null;
   report(pickline(ours ? "win" : "lose", p) + ", " + pc(Math.max(p.result.share, 1 - p.result.share)), false, "Election night");
+  if (p.result.turnout > 1) report(`Turnout in ${p.name} is ${pc(p.result.turnout)}. The mayor is proud, and slightly worried`, false, "Election night");
   sound(ours ? "money" : "count");
   store(); drawgame(); popped = null;
+  // so clean that they found nothing at all
+  if (s.phase === "investigation" && s.won && !s.findings.length) finish();
   if (s.phase === "investigation") { if (s.won) sound("win"); else { sound("lose"); finish(); } }
 }
 
 // ---------- the end ----------
 
+// nothing but rallies, deals and honest money
+const spotless = () => !crimes(s).length && !s.map && Object.keys(s.used).every(t => t === "merch" || t === "dinner");
 // a new story about Adder starts going round
 let whispers = [];
 function hear(id) { if (!save.rumours[id]) { save.rumours[id] = 1; whispers.push(id); keep(); } }
@@ -187,7 +193,7 @@ function finish() {
   const n = stars(s), key = s.country + "." + s.level;
   if (n > (save.stars[key] || 0)) save.stars[key] = n;
   if (inpower(s)) {
-    const only = crimes(s).length === 0;
+    const only = spotless();
     const heardof = { first: true, perfect: n === 3, close: proven(s) >= 95, honest: only, seen: s.seen > 0, haggle: s.haggled >= 2, favours: s.called >= 2, puppet: s.puppet > 0, island: !!s.refused && s.had.includes("island") && !s.went && !s.obeyed, rich: s.money >= 60, hard: s.level === "hard", daily: !!daily, five: IDS.every(c => GRADES.some(g => save.stars[c + "." + g])) };
     for (const id in heardof) if (heardof[id]) hear(id);
   } else if (s.haggled >= 2) hear("haggle");
@@ -241,8 +247,8 @@ const EXPLAIN = {
   smear: () => `Lind stays home for ${s.v > 1 ? "a week" : "2 weeks"} and loses a little support`, judge: () => "It will take 12 more doubt to throw out the result",
   bots: () => "Up 0.6 points everywhere, and it looks natural", scandal: () => "Lind spends a week explaining soup. Up to 0.6 points everywhere", frame: () => "Channel 5 explains it differently. Nell loses a page",
   scapegoat: () => `They're ${GROUP[s.country].about}. Farms and towns love it, cities don't`, accuse: () => `She looks guilty of ${{ witnesses: "buying votes", videos: "scaring voters", map: "moving borders", papers: "taking dirty money" }[loudest(s)]}. That was you`,
-  split: () => "Everybody argues about soup. Lind can't visit anyone next week", merch: () => `Legal. Brings in ${Math.round(8 - 1.5 * (s.used.merch || 0))}k`, dinner: () => "Legal. Brings in 12k. Farms aren't invited",
-  law: () => `Legal, somehow. Brings in 16k. "${SOLDLAWS[(s.used.law || 0) + (IDS.indexOf(s.country) % 2)]}"`, coin: () => "Illegal. Brings in 22k. Crashes in a week, and cities lose their savings", charity: () => "Illegal. Brings in 14k. There are no children",
+  split: () => "Everybody argues about soup. Lind can't visit anyone next week", merch: () => `Legal. Brings in ${Math.round(8 - 1.5 * (s.used.merch || 0))}k`, dinner: () => "Legal. Brings in 12k. Farms aren't invited, and like you half a point less",
+  law: () => `Legal, somehow. Brings in 16k, costs you half a point everywhere. "${SOLDLAWS[(s.used.law || 0) + (IDS.indexOf(s.country) % 2)]}"`, coin: () => "Illegal. Brings in 22k. Crashes in a week, and cities lose their savings", charity: () => "Illegal. Brings in 14k. There are no children",
   cake: () => LOCAL.brovenia.text, trains: () => LOCAL.pellaria.text, blackout: () => LOCAL.voltania.text, diplomas: () => LOCAL.scholia.text, fines: () => `${LOCAL.obligia.text}. Brings in 18k`
 };
 function trickbutton(t, i = 0) {
@@ -250,7 +256,7 @@ function trickbutton(t, i = 0) {
   const p = s.places[i], v = why ? null : preview(t, i), total = ["total", "graduates"].includes(land(s).law); let text = BLOCKED[why];
   if (v) {
     const all = total ? `, ${v.stand[0].toFixed(1)}% to ${v.stand[1].toFixed(1)}% overall` : "";
-    text = EXPLAIN[t] ? EXPLAIN[t]() : t === "van" ? "Half of these ballots vanish" + all : `${pc(v.share[0])} to ${pc(v.share[1])} here${all}`;
+    text = EXPLAIN[t] ? EXPLAIN[t]() + (total && Math.abs(v.stand[1] - v.stand[0]) >= 0.05 ? `${/[.?!"]$/.test(EXPLAIN[t]()) ? "" : "."} ${v.stand[0].toFixed(1)}% to ${v.stand[1].toFixed(1)}% overall` : "") : t === "van" ? "Half of these ballots vanish" + all : `${pc(v.share[0])} to ${pc(v.share[1])} here${all}`;
     if (t === "redraw") text += `. ${dump(s, p).name} gets the leftovers`;
   }
   const seen = v && s.nell === i && (t === "buy" || t === "scare"), local = T.group === "local";
@@ -273,7 +279,7 @@ function sidepanel() {
     const country = own.filter(t => TRICKS[t].where === "country"), r = p && now(s, p);
     const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2><p class="sub">${p.kind[0].toUpperCase() + p.kind.slice(1)} with ${p.voters},000 voters${land(s).law === "points" ? `, worth ${plural(POINTS[p.kind], "point")}` : ""}${land(s).weight ? `, ${Math.round(GRADUATES[p.kind] * 100)}% graduates` : ""}. The polls say ${pc(p.poll)}. Turnout: ${pc(r.turnout)}, last time ${pc(p.turnout)}.</p>${reacted() || `<div class="voter"><i>${VOTERFACE(s.seed + p.id * 5)}</i><p>"${groupname(VOTERS[(s.seed + p.id * 11 + s.week * 7) % VOTERS.length])}"</p></div>`}${own.filter(t => TRICKS[t].where === "district").map(t => trickbutton(t, chosen)).join("")}</div>`
       : `<div class="here empty">${reacted() || tip()}<p class="sub">Tap a district on the map to see what you can do there.</p></div>`;
-    return here + `<div class="country">${drawers(country)}</div><button type="button" class="go" id="next">${s.week === RULES.weeks ? "Close the campaign" : "End week " + s.week}${s.moves > 0 && !s.dilemma ? ` <small>${plural(s.moves, "move")} left</small>` : ""}</button>`;
+    return here + `<div class="country">${drawers(country)}</div><button type="button" class="go" id="next" ${s.dilemma ? "disabled" : ""}>${s.week === RULES.weeks ? "Close the campaign" : "End week " + s.week}${s.moves > 0 && !s.dilemma ? ` <small>${plural(s.moves, "move")} left</small>` : ""}</button>`;
   }
   if (s.phase === "night") {
     const next = s.places[s.order[s.counted.length]], left = 12 - s.counted.length, night = own.filter(t => TRICKS[t].where === "night");
@@ -321,7 +327,7 @@ function ending() {
 const worst = () => { const f = s.findings.slice().sort((a, b) => b.points - a.points)[0]; return FINDING[f.kind][0].replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase()); };
 
 function later(ok) {
-  const done = { scapegoat: s.used.scapegoat, puppet: s.puppet, law: s.used.law, riots: s.riots, coin: s.used.coin, tv: s.tv, merch: s.used.merch, scare: s.places.some(p => p.scared), buy: s.places.some(p => p.buys), redraw: s.redraws, honest: !crimes(s).length };
+  const done = { scapegoat: s.used.scapegoat, puppet: s.puppet, law: s.used.law, riots: s.riots, coin: s.used.coin, tv: s.tv, merch: s.used.merch, scare: s.places.some(p => p.scared), buy: s.places.some(p => p.buys), redraw: s.redraws, honest: spotless() };
   const list = ok ? [...Object.keys(LATER).filter(k => done[k]).slice(0, 3).map(k => LATER[k]), ANYWAY[s.seed % ANYWAY.length]] : [0, 1, 2].map(k => LINDLATER[(s.seed + k) % LINDLATER.length]);
   return `<div class="laws later"><b>One year later</b>${list.map(x => `<p>${groupname(x).replace(/\{c\}/g, COUNTRIES[s.country].name)}</p>`).join("")}</div>`;
 }
@@ -381,11 +387,11 @@ function drawgame() {
   $("side").querySelectorAll("[data-favour]").forEach(b => { b.onclick = () => { const who = b.dataset.favour; callin(s, who); report(FAVOUR[who][0] + " returns a favour"); sound("money"); store(); drawgame(); }; });
   $("side").querySelectorAll("[data-fate]").forEach(b => { b.onclick = () => fate(b.dataset.fate); }); on("refate", () => { s.fate = null; drawgame(); });
   on("menu", menu); on("home", menu); on("unpick", () => { chosen = null; drawgame(); });
-  on("next", () => { if (camp) finishweek(); else if (!over) count(); else { heard++; if (heard >= s.findings.length) { finish(); sound("stamp"); setTimeout(() => sound(inpower(s) ? "win" : "lose"), 250); } else sound("count"); drawgame(); } });
-  on("blame", () => { blame(s, heard); sound("money"); heardnow(); });
-  on("deny", () => { deny(s, heard); sound(s.luck ? "money" : "bad"); heardnow(); });
+  on("next", () => { if (camp) finishweek(); else if (!over) count(); else { heard++; if (heard >= s.findings.length) { finish(); sound("stamp"); setTimeout(() => sound(inpower(s) ? "win" : "lose"), 250); } else { store(); sound("count"); } drawgame(); } });
+  on("blame", () => { (s.said ??= []).push(["blame", heard]); blame(s, heard); sound("money"); heardnow(); });
+  on("deny", () => { (s.said ??= []).push(["deny", heard]); deny(s, heard); sound(s.luck ? "money" : "bad"); heardnow(); });
   on("send", e => copytext(e.target, link("case=" + pack(s))));
   on("share", e => { const d = save.daily[daily]; copytext(e.target, `Rigged, ${daily}: ${d.stars ? "elected " + "★".repeat(d.stars) + ", doubt " + d.doubt : d.doubt ? "caught, doubt " + d.doubt : "lost to Lind"}\n${link("daily")}`); });
   on("new", () => campaign(s.country, s.level)); on("same", () => campaign(s.country, s.level, s.seed)); on("onward", () => campaign(IDS[IDS.indexOf(s.country) + 1], s.level));
 }
-function heardnow() { heard++; if (heard >= s.findings.length) { finish(); setTimeout(() => sound(inpower(s) ? "win" : "lose"), 250); } drawgame(); }
+function heardnow() { heard++; if (heard >= s.findings.length) { finish(); setTimeout(() => sound(inpower(s) ? "win" : "lose"), 250); } else store(); drawgame(); }

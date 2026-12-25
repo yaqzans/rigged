@@ -6,9 +6,9 @@ const CASES = {
   normal: { days: 6, strikes: 2, share: 0.75 },
   hard: { days: 4, strikes: 2, share: 0.85 }
 };
-const CRIMES = { district: ["buy", "scare", "redraw", "stuff", "van"], country: ["tv", "poll", "smear", "judge", "bots", "scandal", "coin", "charity", "abroad"] };
+const CRIMES = { district: ["buy", "scare", "redraw", "stuff", "van"], country: ["tv", "poll", "smear", "judge", "bots", "scandal", "coin", "charity", "abroad", "cake", "diplomas", "blackout"] };
 // where each of them can be found, since elections got more complicated
-const TRACES = { papers: ["tv", "smear", "judge", "coin", "charity"], online: ["poll", "bots", "scandal"], embassy: ["abroad"] };
+const TRACES = { papers: ["tv", "smear", "judge", "coin", "charity", "cake", "diplomas", "blackout"], online: ["poll", "bots", "scandal"], embassy: ["abroad"] };
 // what a day can be spent on
 const LOOKS = { ask: "district", private: "district", papers: "country", oldmap: "country", online: "country", embassy: "country" };
 
@@ -23,14 +23,14 @@ function crimes(s) {
   }
   new Set(s.borders.map(b => b[0])).forEach(i => list.push("redraw:" + i));
   for (const [t, n] of [["tv", s.tv], ["poll", s.polls], ["smear", s.smears], ["judge", s.judges]]) if (n) list.push(t);
-  for (const t of ["bots", "scandal", "coin", "charity"]) if (s.used[t]) list.push(t);
+  for (const t of ["bots", "scandal", "coin", "charity", "cake", "diplomas", "blackout"]) if (s.used[t]) list.push(t);
   if (s.abroad) list.push("abroad");
   return list;
 }
 
 function opencase(s, grade = "normal") {
   const all = crimes(s), g = s.v > 1 ? { ...CASES[grade], days: CASES[grade].days + 2 } : CASES[grade];
-  return { s, all, grade, need: Math.min(all.length, Math.max(3, Math.ceil(all.length * g.share))), days: g.days, allowed: g.strikes, strikes: 0, found: [], wrong: [], looked: {}, chance: dice(s.seed + 7), over: null };
+  return { s, all, grade, need: Math.min(all.length, 10, Math.max(3, Math.ceil(all.length * g.share))), days: g.days, allowed: g.strikes, strikes: 0, found: [], wrong: [], looked: {}, chance: dice(s.seed + 7), over: null };
 }
 
 const prove = (k, c) => { if (!k.found.includes(c)) k.found.push(c); if (k.found.length >= k.need) k.over = "caught"; };

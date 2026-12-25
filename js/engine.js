@@ -17,6 +17,7 @@ const RULES = {
 // The game grew. Elections made before that still follow the first rules (v = 1), so old links keep working.
 // Version 3 only adds an invitation you can turn down: before that, Murkovia always had a video.
 // Version 4 only adds more things that can happen in a week.
+// Version 5: a riot no longer makes Murkovia forget to call, and one ballot van per district is enough.
 // money: a week's income. pages: how many Nell needs for a front page. calm: anger that fades in a week
 const MORE = { moves: 3, income: 5, pages: 3, expose: 10, page: 2, calm: 4, riot: 50, fear: 0.05, ruin: 100 };
 
@@ -155,7 +156,7 @@ const enough = (s, n) => (land(s).law === "total" || land(s).law === "graduates"
 
 const near = (a, b) => a !== b && Math.abs((a % 4) - (b % 4)) + Math.abs((a >> 2) - (b >> 2)) === 1;
 
-function newgame(country, level, seed, v = 4) {
+function newgame(country, level, seed, v = 5) {
   const chance = dice(seed), c = COUNTRIES[country];
   const names = Object.fromEntries(Object.entries(PLACES).map(([k, l]) => [k, chance.shuffle(l.slice())]));
   const s = {
@@ -229,6 +230,7 @@ function blocked(s, t, i = 0) {
     if (s.counted.includes(i)) return "counted";
     if (t === "stuff" && s.stuffs >= RULES.stuffs) return "stuffs";
     if (t === "van" && s.vans >= RULES.vans) return "vans";
+    if (t === "van" && p.lost && s.v > 4) return "sunk";
     return s.money < cost(s, t, i) ? "money" : null;
   }
   if (s.phase !== "campaign" || s.dilemma) return "phase";
@@ -381,12 +383,13 @@ function callin(s, who) {
 }
 
 // what answer k would do: 0 or 1, or 2 to haggle. Haggling is a gamble, decided by the election's own dice
+const refusedhaggle = d => ({ ...(d === "donor" ? {} : answers(d)[1]), papers: (answers(d)[1].papers || 0) + HAGGLE.talk });
 function outcome(s, k) {
   const e = answers(s.dilemma), g = GAMBLE[s.dilemma];
   if (k < 2 || e[k]) return s.dilemma.match(/order|office/) && k === 0 && s.paid ? { ...e[0], money: 10 } : e[k];
   if (g) return dice(s.seed * 31 + s.week * 977)() < g.luck ? { ...g.good, worked: true } : g.bad;
   if (dice(s.seed * 31 + s.week * 977)() < HAGGLE.luck) return { ...e[0], money: DEALS[s.dilemma], worked: true };
-  return { ...(s.dilemma === "donor" ? {} : e[1]), papers: (e[1].papers || 0) + HAGGLE.talk };
+  return refusedhaggle(s.dilemma);
 }
 function answer(s, k) {
   const e = outcome(s, k);
@@ -417,8 +420,9 @@ const affordable = (s, k) => s.money + ((k === 2 ? (DEALS[s.dilemma] ?? answers(
 
 // some meetings can't be avoided: a riot, Nell's questions, and a friendly country with plans
 function coming(s) {
+  if (s.v > 4 && s.week >= 4 && !s.had.includes("offer")) return "offer";   // they have waited long enough
   if (s.riot >= 0) return "riot";
-  if (s.week === 3 && !s.had.includes("offer")) return "offer";
+  if ((s.v > 4 ? s.week >= 3 : s.week === 3) && !s.had.includes("offer")) return "offer";
   if (s.v > 2 && s.week >= 4 && s.refused && !s.had.includes("island")) return "island";
   if (s.week >= 5 && (s.v > 2 ? s.went : s.refused) && !s.had.includes("tape")) return "tape";
   if (s.week >= 5 && s.puppet && !s.had.includes("order")) return "order";
