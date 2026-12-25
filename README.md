@@ -100,7 +100,8 @@ Plain HTML, CSS and JavaScript, with no build step and nothing to install. Downl
 | `js/art.js`, `js/room.js` | The faces, the maps, the back room and every scene, all drawn in code |
 | `js/parts.js` | Saving, sound and other shared pieces |
 | `js/campaign.js`, `js/investigator.js`, `js/menu.js` | The screens |
-| `check/` | The balance tests below |
+| `check/` | The balance tests below, and `check/browser/`, which plays the game in a real browser |
+| `trailer/` | [The trailer](https://yaqzans.github.io/rigged/trailer/trailer.mp4), drawn with the game's own art, and the code that makes it |
 
 An election is a starting number and a list of moves, so a whole one fits in a link of about 100 letters and plays back
 exactly the same.
@@ -113,6 +114,8 @@ Bots play hundreds of elections, so the numbers aren't guesses. With [Node](http
 node check/bots.js              how often each strategy wins, in every country
 node check/hunt.js scholia      searches for a strategy that beats the game
 node check/cases.js             can Nell's cases be solved?
+node check/fuzz.js              random moves, looking for anything that breaks
+node check/browser/all.mjs      taps, keyboard, saves and links in a hidden Edge window (Windows)
 ```
 
 On Normal, the best strategies found win about half the time, and 6 or 7 times out of 10 at most. An honest campaign nearly
