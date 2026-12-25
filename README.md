@@ -47,8 +47,8 @@ did it, and if there is too much doubt, the result is thrown out. So the best wi
 - **Divide.** Blame a minority that doesn't exist, start a war about soup, and accuse Lind of exactly what you just did. It
   works. It also makes the country angry, riots start around 50, and at 100 there is nothing left to win.
 - **Money.** Sell caps, sell dinners, sell a law. That's legal. The coin and the charity aren't.
-- **Friends abroad.** Murkovia would love to help. Say yes and you do what they ask. Say no and they wait for Grist to go to a
-  party.
+- **Friends abroad.** Murkovia would love to help. Say yes and you do what they ask. Say no, and somebody invites Grist to
+  a private island with very good cameras. You decide if he goes.
 - **The UN** is watching.
 
 ## Five countries, five voting laws
@@ -70,7 +70,7 @@ Win one to open the next. What works in one country gets you caught in another, 
 - **Send it to a friend.** When you get away with it, copy a link. Your friend gets your exact election and has to work
   out what you did.
 - **Daily challenge.** One new map a day, the same for everyone, so you can compare with friends.
-- **Rumours.** Nobody knows who Adder is. There are 16 stories about him, and each one starts with something you pulled off.
+- **Rumours.** Nobody knows who Adder is. There are 17 stories about him, and each one starts with something you pulled off.
 - **An ending.** Win all five countries and somebody finally asks about you.
 - **Easy, Normal and Hard**, with up to three stars for each country.
 

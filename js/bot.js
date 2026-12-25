@@ -20,7 +20,7 @@ function outlook(s) {
   // Lind keeps campaigning unless she is kept at home
   // nobody wins a country that has burned down
   const burning = s.v > 1 ? Math.max(0.05, 1 - Math.max(0, s.anger + 6 * Math.max(0, left - 2) * (s.anger > 45) - 62) / 50) : 1;
-  if (s.v > 1 && left > 1) risk = sum(s.places, p => Math.min(1, trail(p) / 40)) * (left - 1) * 0.9 + (1 - 0.5 ** s.dirty) * 4 + (s.puppet ? 5 : 0);
+  if (s.v > 1 && left > 1) risk = sum(s.places, p => Math.min(1, trail(p) / 40)) * (left - 1) * 0.9 + (1 - 0.5 ** s.dirty) * 4 + (s.puppet ? 5 : 0) + (s.went && !s.had.includes("tape") ? 7 : 0);
   const rest = burning * (1 - 0.02 * Math.max(0, left - s.quiet));
   return (win + 0.0005) * phi((s.limit - 2 - risk - doubt(s).total) / 11) * rest;
 }

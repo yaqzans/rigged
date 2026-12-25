@@ -15,6 +15,7 @@ const RULES = {
 };
 
 // The game grew. Elections made before that still follow the first rules (v = 1), so old links keep working.
+// Version 3 only adds an invitation you can turn down: before that, Murkovia always had a video.
 // money: a week's income. pages: how many Nell needs for a front page. calm: anger that fades in a week
 const MORE = { moves: 3, income: 5, pages: 3, expose: 10, page: 2, calm: 4, riot: 50, fear: 0.05, ruin: 100 };
 
@@ -33,7 +34,7 @@ const COUNTRIES = {
   pellaria: { name: "Pellaria", law: "total", need: 50, start: [45.6, 46.7], start2: [44.9, 45.9], lean: 0.02, cheap: { tv: 1.2 }, tricks: [...BASIC, "smear", "van"], more: ["trains", "bots", "scandal", "scapegoat", "merch", "dinner", "coin", "accuse", "frame", "law"] },
   voltania: { name: "Voltania", law: "points", need: 13, start: [5, 7], start2: [6, 8], lean: 0, tricks: [...BASIC, "smear"], more: ["blackout", "bots", "scandal", "scapegoat", "merch", "dinner", "coin", "accuse", "frame", "law", "charity", "split"] },
   scholia: { name: "Scholia", law: "graduates", need: 50, start: [45.2, 46.4], start2: [44.3, 45.4], lean: 0.045, weight: 3, cheap: { buy: 0.6 }, tricks: [...BASIC, "smear", "van", "judge"], more: ["diplomas", "bots", "scandal", "scapegoat", "merch", "dinner", "coin", "accuse", "frame", "law", "charity", "split"] },
-  obligia: { name: "Obligia", law: "districts", need: 7, start: [3, 4], lean: 0, turnout: 0.93, tricks: [...BASIC, "smear", "judge"], more: ["fines", "bots", "scandal", "scapegoat", "merch", "dinner", "coin", "accuse", "frame", "law", "charity", "split"] }
+  obligia: { name: "Obligia", law: "districts", need: 7, start: [3, 4], start3: [2, 3], lean: 0, turnout: 0.93, tricks: [...BASIC, "smear", "judge"], more: ["fines", "bots", "scandal", "scapegoat", "merch", "dinner", "coin", "accuse", "frame", "law", "charity", "split"] }
 };
 const POINTS = { city: 3, town: 2, farm: 1 };
 const GRADUATES = { city: 0.42, town: 0.22, farm: 0.1 };
@@ -153,15 +154,15 @@ const enough = (s, n) => (land(s).law === "total" || land(s).law === "graduates"
 
 const near = (a, b) => a !== b && Math.abs((a % 4) - (b % 4)) + Math.abs((a >> 2) - (b >> 2)) === 1;
 
-function newgame(country, level, seed, v = 2) {
+function newgame(country, level, seed, v = 3) {
   const chance = dice(seed), c = COUNTRIES[country];
   const names = Object.fromEntries(Object.entries(PLACES).map(([k, l]) => [k, chance.shuffle(l.slice())]));
   const s = {
     v, country, level, seed, chance, places: [], week: 1, moves: v > 1 ? MORE.moves : RULES.moves, money: LEVELS[level].money, limit: RULES.limit,
     phase: "campaign", fake: 0, polls: 0, tv: 0, redraws: 0, smears: 0, quiet: 0, judges: 0, papers: 0, map: 0, stories: 0,
-    hushed: 0, nell: Math.floor(chance() * 12), stuffs: 0, vans: 0, counted: [], owed: [], called: 0, haggled: 0, seen: 0, used: {}, anger: 0, pages: 0, abroad: 0, puppet: 0, paid: false, refused: 0, obeyed: 0, free: 0, tape: false, riots: 0, riot: -1, dirty: 0, crash: 0, ruined: false, dilemma: null, had: [], borders: [], log: [], trend: []
+    hushed: 0, nell: Math.floor(chance() * 12), stuffs: 0, vans: 0, counted: [], owed: [], called: 0, haggled: 0, seen: 0, used: {}, anger: 0, pages: 0, abroad: 0, puppet: 0, paid: false, refused: 0, went: 0, obeyed: 0, free: 0, tape: false, riots: 0, riot: -1, dirty: 0, crash: 0, ruined: false, dilemma: null, had: [], borders: [], log: [], trend: []
   };
-  const [low, high] = (v > 1 && c.start2) || c.start;
+  const [low, high] = (v > 2 && c.start3) || (v > 1 && c.start2) || c.start;
   // Grist always starts behind
   do {
     const kinds = chance.shuffle(["city", "city", "city", "city", "town", "town", "town", "town", "farm", "farm", "farm", "farm"]);
@@ -323,6 +324,7 @@ const MOREDILEMMAS = {
   minority: [{ anger: -16, support: -0.004 }, { anger: 9, farm: 0.008 }],
   // these come when something makes them come
   offer:    [{ money: 28, abroad: 7, set: "puppet" }, { support: 0.003, set: "refused" }],
+  island:   [{ money: 14, set: "went" }, { support: -0.002, set: "stayed" }],
   tape:     [{ abroad: 5, set: "puppet" }, { support: -0.014, anger: 3, set: "free" }],
   order:    [{ abroad: 5, support: -0.003, set: "obeyed" }, { pages: 2, set: "free" }],
   office:   [{ abroad: 6, support: -0.004, set: "obeyed" }, { support: -0.016, set: "free" }],
@@ -332,6 +334,7 @@ const MOREDILEMMAS = {
 const POOL = ["un", "pac", "podcast", "golf"];
 // a third answer that can go either way
 const GAMBLE = {
+  island: { luck: 0.5, good: { money: 14, set: "stayed" }, bad: { money: 14, set: "went" } },
   offer: { luck: 0.5, good: { money: 40, abroad: 7, set: "puppet" }, bad: { set: "refused", anger: 2 } },
   tape:  { luck: 0.45, good: { set: "free" }, bad: { abroad: 11, set: "puppet" } },
   nell:  { luck: 0.55, good: { pages: -2 }, bad: { pages: 1 } }
@@ -389,6 +392,7 @@ function answer(s, k) {
     s.pages = Math.max(0, s.pages + (e.pages || 0)); publishpages(s);
     if (e.set === "puppet") { s.puppet = 1; s.paid = (e.money || 0) > 0; s.tape = !s.paid; }
     if (e.set === "refused") s.refused = 1;
+    if (e.set === "went") s.went = 1;
     if (e.set === "obeyed") s.obeyed++;
     if (e.set === "free") { s.puppet = 0; s.free = 1; }
   }
@@ -406,7 +410,8 @@ const affordable = (s, k) => s.money + ((k === 2 ? (DEALS[s.dilemma] ?? answers(
 function coming(s) {
   if (s.riot >= 0) return "riot";
   if (s.week === 3 && !s.had.includes("offer")) return "offer";
-  if (s.week >= 5 && s.refused && !s.had.includes("tape")) return "tape";
+  if (s.v > 2 && s.week >= 4 && s.refused && !s.had.includes("island")) return "island";
+  if (s.week >= 5 && (s.v > 2 ? s.went : s.refused) && !s.had.includes("tape")) return "tape";
   if (s.week >= 5 && s.puppet && !s.had.includes("order")) return "order";
   if (s.week >= 7 && s.puppet && !s.had.includes("office")) return "office";
   if (s.pages >= 2 && !s.had.includes("nell")) return "nell";
@@ -511,13 +516,13 @@ const ALPHA = "abcdefghijklmnopqrstuvwxyz0123456789.-";
 // shifts every letter so nobody reads the answer in the address by accident
 const shift = (text, by) => [...text].map((ch, n) => ALPHA[(ALPHA.indexOf(ch) + by * (n * 7 + 11) + ALPHA.length * 9999) % ALPHA.length]).join("");
 // the first letter holds the country, and which rules it was played by
-const pack = s => shift(IDS.indexOf(s.country) + (s.v > 1 ? 5 : 0) + "" + GRADES.indexOf(s.level) + s.seed.toString(36) + "-" + s.log.join(""), 1);
+const pack = s => shift((IDS.indexOf(s.country) + 5 * (s.v - 1)).toString(36) + GRADES.indexOf(s.level) + s.seed.toString(36) + "-" + s.log.join(""), 1);
 
 // play a packed election again, move by move. Returns null if it is not a valid one
 function unpack(code) {
   try {
     const t = shift(code, -1), dash = t.indexOf("-");
-    const s = newgame(IDS[t[0] % 5], GRADES[+t[1]], parseInt(t.slice(2, dash), 36), t[0] > 4 ? 2 : 1);
+    const first = parseInt(t[0], 36), s = newgame(IDS[first % 5], GRADES[+t[1]], parseInt(t.slice(2, dash), 36), Math.floor(first / 5) + 1);
     const moves = t.slice(dash + 1).match(/../g) || [], tricks = Object.fromEntries(Object.entries(TRICKS).map(([k, v]) => [v.code, k]));
     for (const m of moves) {
       if (m === "..") endweek(s);

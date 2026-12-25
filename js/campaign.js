@@ -85,6 +85,7 @@ const effects = e => {
   if (e.papers || e.abroad) out.push(`<b class="bad">Doubt +${(e.papers || 0) + (e.abroad || 0)}</b>`);
   if (e.anger) out.push(e.anger > 0 ? `<b class="bad">Anger +${e.anger}</b>` : `<b class="good">Anger ${signed(e.anger)}</b>`);
   if (e.pages) out.push(e.pages > 0 ? `<b class="bad">Nell gets ${plural(e.pages, "page")}</b>` : `<b class="good">Nell loses ${plural(-e.pages, "page")}</b>`);
+  if (e.set === "went") out.push("What could go wrong?");
   return out.join(". ") || "Nothing happens";
 };
 
@@ -101,7 +102,7 @@ function frontpage(hot) {
 }
 const choice = (k, title) => { const can = affordable(s, k), said = answers(s.dilemma)[k]; return `<button type="button" class="pick" data-k="${k}" ${can ? "" : "disabled"}><b>${title}</b><span>${!can ? "Not enough money" : k === 2 && !said ? gamble() : effects(outcome(s, k)) + (k === 0 && DEALS[s.dilemma] ? ". They'll owe you a favour" : "")}</span></button>`; };
 const gamble = () => { const g = GAMBLE[s.dilemma], m = DEALS[s.dilemma]; if (g) return `${Math.round(g.luck * 100)}% chance: ${GAIN[s.dilemma][0]}. Or: ${GAIN[s.dilemma][1]}`; return `${m > 0 ? `You might get ${m}k` : `It might cost only ${-m}k`}. Or they walk out and talk, <b class="bad">Doubt +${HAGGLE.talk}</b>`; };
-const GAIN = { offer: ["+40k instead", "they leave, offended"], tape: ["no tape, no problem", "you get caught, Doubt +11, and you work for them anyway"], nell: ["she tears out both pages", "she writes a third one, and that's a front page"] };
+const GAIN = { island: ["+14k, and nobody can prove he was there", "+14k, the bag falls off, and somebody films it"], offer: ["+40k instead", "they leave, offended"], tape: ["no tape, no problem", "you get caught, Doubt +11, and you work for them anyway"], nell: ["she tears out both pages", "she writes a third one, and that's a front page"] };
 function decide(k) {
   const d = s.dilemma, title = groupname(k === 2 && MEETING[d]?.[2] ? MEETING[d][2] : DILEMMA[d][2 + k]), e = answer(s, k);
   if (d === "tape" && e.worked) hear("tape");
@@ -124,10 +125,10 @@ function meeting() {
   $("sheet").querySelectorAll("[data-k]").forEach(b => { b.onclick = () => {
     const k = +b.dataset.k, e = decide(k), lost = k === 2 && !e.worked;
     if (!m) return hide();
-    const theirs = d === "nell" ? (lost ? AFTER.lied : "") : d === "offer" ? (k === 1 || lost ? AFTER.refused : "") : d === "tape" ? (lost ? AFTER.stolen : "") : MURKY.includes(d) ? (k === 1 ? AFTER.free : "") : lost ? AFTER.walked : "";
-    const mine = theirs ? AFTER.calm : k === 2 ? m[3] : k ? AFTER.no : AFTER.yes;
+    const theirs = d === "island" ? (k === 1 ? AFTER.stayed : lost ? AFTER.filmed : "") : d === "nell" ? (lost ? AFTER.lied : "") : d === "offer" ? (k === 1 || lost ? AFTER.refused : "") : d === "tape" ? (lost ? AFTER.stolen : "") : MURKY.includes(d) ? (k === 1 ? AFTER.free : "") : lost ? AFTER.walked : "";
+    const mine = d === "island" && theirs ? (k === 1 ? AFTER.home : AFTER.bag) : theirs ? AFTER.calm : d === "island" && k === 0 ? AFTER.gone : k === 2 ? m[3] : k ? AFTER.no : AFTER.yes;
     scene(meetingroom(d, theirs ? "calm" : k === 1 ? "smug" : "win"), [...(theirs ? [["them", theirs]] : []), ["you", mine]],
-      `<p class="sub">${effects(e)}.${k === 0 && DEALS[d] ? " They owe you a favour now. You'll find it under People." : ""}${s.puppet && (d === "offer" || d === "tape") ? " Murkovia will be in touch." : ""}</p><button type="button" class="go" id="ok">Back to the campaign</button>`);
+      `<p class="sub">${effects(e).replace(/[^?]$/, "$&.")}${k === 0 && DEALS[d] ? " They owe you a favour now. You'll find it under People." : ""}${s.puppet && (d === "offer" || d === "tape") ? " Murkovia will be in touch." : ""}</p><button type="button" class="go" id="ok">Back to the campaign</button>`);
     $("ok").onclick = () => { hide(); sound("stamp"); };
   }; });
 }
@@ -172,7 +173,7 @@ function finish() {
   if (n > (save.stars[key] || 0)) save.stars[key] = n;
   if (inpower(s)) {
     const only = crimes(s).length === 0;
-    const heardof = { first: true, perfect: n === 3, close: proven(s) >= 95, honest: only, seen: s.seen > 0, haggle: s.haggled >= 2, favours: s.called >= 2, puppet: s.puppet > 0, rich: s.money >= 60, hard: s.level === "hard", daily: !!daily, five: IDS.every(c => GRADES.some(g => save.stars[c + "." + g])) };
+    const heardof = { first: true, perfect: n === 3, close: proven(s) >= 95, honest: only, seen: s.seen > 0, haggle: s.haggled >= 2, favours: s.called >= 2, puppet: s.puppet > 0, island: !!s.refused && s.had.includes("island") && !s.went && !s.obeyed, rich: s.money >= 60, hard: s.level === "hard", daily: !!daily, five: IDS.every(c => GRADES.some(g => save.stars[c + "." + g])) };
     for (const id in heardof) if (heardof[id]) hear(id);
   } else if (s.haggled >= 2) hear("haggle");
   if (s.ruined) hear("ruined");

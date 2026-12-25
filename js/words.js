@@ -58,7 +58,7 @@ const HEADLINES = {
   front: ["WHO PAID FOR ALL THIS?", "WE COUNTED THE TOASTERS", "HE SAID HE DIDN'T. HERE HE IS DOING IT", "THREE PAGES OF THINGS THAT ARE NOT ALLOWED"],
   visit: ["Lind explains her plan in {p} and {q}. Voters ask for a shorter one with a villain", "Lind answers a question in {p}. Experts call it risky", "Lind tells the truth in {p} and {q}, apologises", "Lind visits {p} and {q}, fixes a bus. 'Boring,' says Channel 5", "Lind remembers everyone's name in {p}, then does it again in {q}"],
   home: ["Lind stays in to prove she is not three owls", "Lind loses week to argument about soup"],
-  quiet: ["Man who hates politics posts about it for nine hours", "Parliament votes to raise its own pay, calls it 'listening'", "Freedom of speech rally removes man who spoke", "Local man against free healthcare raises money for his leg", "Experts warn of danger. Country asks for different experts", "Company shows it cares by changing its logo. Pay stays the same", "Thoughts and prayers run out. New delivery on Thursday", "Poor neighbourhood gets statue of rich man", "Study: people who say 'do your own research' didn't", "Democracy is when everyone gets a say, explains man with the microphone", "Village with one voter and a goose reports record turnout", "Local duck wins award", "Weather: some", "Channel 5 asks why people are so angry, after the break and the shouting", "Country with 400 flags on one street wonders where its money went", "Senator against the internet deletes his search history", "Man says he was silenced, on his third TV show this week"],
+  quiet: ["Man who hates politics posts about it for nine hours", "Parliament votes to raise its own pay, calls it 'listening'", "Freedom of speech rally removes man who spoke", "Local man against free healthcare raises money for his leg", "Experts warn of danger. Country asks for different experts", "Company shows it cares by changing its logo. Pay stays the same", "Thoughts and prayers run out. New delivery on Thursday", "Poor neighbourhood gets statue of rich man", "Study: people who say 'do your own research' didn't", "Democracy is when everyone gets a say, explains man with the microphone", "Village with one voter and a goose reports record turnout", "Nobody has ever been to Barnaby Island, say 400 people with the same towel", "Barnaby Island guest list published at last. Every name is a black line", "Man on guest list promises to find out who was on guest list", "Local duck wins award", "Weather: some", "Channel 5 asks why people are so angry, after the break and the shouting", "Country with 400 flags on one street wonders where its money went", "Senator against the internet deletes his search history", "Man says he was silenced, on his third TV show this week"],
   night: ["The polls have closed. The counting begins, and so does the arguing"],
   win: ["{p} goes to Grist", "{p} chooses Grist, on purpose or otherwise", "Grist takes {p}, and three spoons"],
   lose: ["{p} goes to Lind", "{p} picks Lind", "Lind takes {p}. Grist calls {p} 'not real'"]
@@ -124,7 +124,8 @@ const DILEMMA = {
   golf: ["Grist wants to play golf", "The course belongs to Grist, so the country pays Grist for Grist to play.", "Let him play and send the bill", "Make him work"],
   minority: ["{G} would like a word", "All eleven of them came, with a dog.", "Say sorry", "Say the dog is their leader"],
   offer: ["A friend from abroad", "Murkovia is a small, cold country with a lot of money and no hobbies.", "Take the money", "Say our elections are not for sale"],
-  tape: ["There is a video", "A hotel, a party, a lot of white powder, and two people who are not Mrs Grist.", "Do what they say, for nothing", "Say it's a film, and Grist is acting"],
+  island: ["An invitation to Barnaby Island", "A private island for important people. Everybody has been. Nobody remembers going.", "Let Grist go", "He's busy that day. And every other day"],
+  tape: ["There is a video", "Barnaby Island. White powder, a hot tub, and half of parliament, who all say they were never there.", "Do what they say, for nothing", "Say it's a film, and Grist is acting"],
   order: ["Murkovia has a small request", "They call it friendship.", "Of course, friends", "Say no"],
   office: ["Murkovia has one more request", "It's not a request.", "Of course, friends", "Say no"],
   nell: ["Nell has questions", "She has two pages already, and a pen.", "No comment", "Give her a story about somebody else"],
@@ -135,7 +136,8 @@ const DILEMMA = {
 const MEETING = {
   pac: ["Money is speech, my friend. I'd like to speak very loudly.", "I've never heard you so clearly.", "", ""],
   offer: ["We love democracy. We'd like to buy one.", "We're only renting it out this month.", "Say another country pays more", "They paid extra. Now they'll want extra."],
-  tape: ["Such a good party. Such good cameras.", "He told me he was at a museum.", "Steal the tape back", "The tape is in the toaster now. For four minutes."],
+  island: ["Just a small gathering. Judges, kings, both sides of parliament. No photos.", "Then why does the palm tree have a lens?", "Send him with a bag over his head", "Nobody recognised him. He had a lovely time in the bag."],
+  tape: ["Such a lovely island. Such good cameras.", "He told me he was at a museum.", "Steal the tape back", "The tape is in the toaster now. For four minutes."],
   order: ["", "Friends do each other favours. You never do me any.", "", ""],
   office: ["", "You already picked him, didn't you?", "", ""],
   nell: ["Two pages, Adder. Want to help me with the third?", "I'm only here about the toaster.", "Lie to her face", "She crossed out both pages. She even said sorry."],
@@ -184,6 +186,7 @@ const RUMOURS = [
   { id: "daily", hint: "Win a daily challenge", text: "Adder reads the paper every morning, to see what he did." },
   { id: "hunter", hint: "Solve five cases for Nell", text: "Somebody keeps sending Nell the names of other fixers. Beautiful handwriting." },
   { id: "puppet", hint: "Win while working for Murkovia", text: "Adder works for a foreign power. The foreign power thinks he works for them." },
+  { id: "island", hint: "Win after turning down Murkovia and the island", text: "Adder turned down two fortunes in two weeks. Nobody believes that one." },
   { id: "tape", hint: "Steal back the tape", text: "There was a video once. Now there's a very crunchy toaster." },
   { id: "rich", hint: "Finish an election with 60k", text: "Adder ended an election with more money than the country." },
   { id: "ruined", hint: "Burn down a whole country", text: "Adder once divided a country so well that there was nothing left to divide." },
@@ -199,7 +202,7 @@ const INTERVIEW = [
   { ask: "What does he look like?", calendar: "Orange. Small beak. I mean nose. Small nose.", poster: "Tanned. A bit faded. Peeling at one corner.", boat: "Tall, thin, big white shirt. Leans when it's windy.", kettle: "Short, round, silver hair. Whistles when he's angry.", mug: "Yellow jacket. One ear. It sticks out.", plant: "Green around the edges. Somebody should give him some water." },
   { ask: "And where is he now?", calendar: "Gone south for the winter. They all do.", poster: "Lost Sock. It's half price until March.", boat: "Out at sea, Miss Quill. You'll never catch him.", kettle: "Cooling down somewhere.", mug: "In a cupboard, I expect.", plant: "Near a window. He'd want the light." }
 ];
-const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", lied: "That was a very bad lie, Adder. I wrote it down.", refused: "Then we wait for him to go to a party.", stolen: "You are very bad at stealing. Now you are ours, and it's free.", free: "What a shame. We had such plans for you.", walked: "Cheap! People are going to hear about this, Adder.", calm: "I'm counting on it. Nobody ever believes the people who talk." };
+const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", lied: "That was a very bad lie, Adder. I wrote it down.", refused: "Then we wait. Important men always get invited somewhere.", stayed: "Shame. The investigators are coming. And the investigators of the investigators.", filmed: "What a funny bag! We all took pictures.", home: "He'll be at home, with a book. Somebody else's book.", bag: "It's a very common bag.", gone: "He'll be back on Monday. Hopefully with his shoes.", stolen: "You are very bad at stealing. Now you are ours, and it's free.", free: "What a shame. We had such plans for you.", walked: "Cheap! People are going to hear about this, Adder.", calm: "I'm counting on it. Nobody ever believes the people who talk." };
 
 const FINDING = {
   polls: ["Results that beat the polls", "Grist did far better than any poll said he would.", "Pollsters are always wrong"],
