@@ -9,7 +9,7 @@ function clues(k, i) {
   return { jump: (p.result.share - base) * 100, crowd: (p.result.turnout - p.turnout) * 100 };
 }
 function careful(k, R) {
-  E.look(k, "papers"); if (!k.over) E.look(k, "oldmap");
+  E.look(k, "papers"); for (const w of ["online", "oldmap", "embassy"]) if (!k.over) E.look(k, w);
   const fakes = k.found.includes("poll") ? 3 * k.s.polls : 0;
   while (k.days > 0 && !k.over) {
     const i = k.s.places.map(p => { const c = clues(k, p.id); return [(k.looked["ask:" + p.id] ? -99 : 0) + Math.abs(c.crowd) + Math.max(0, c.jump + fakes), p.id]; }).sort((a, b) => b[0] - a[0])[0][1];

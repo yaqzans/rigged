@@ -3,7 +3,11 @@
 const TITLES = {
   rally: "Hold a rally", buy: "Buy votes", scare: "Scare off Lind's voters", redraw: "Redraw the border", hush: "Clean up the evidence",
   tv: "Buy a TV station", poll: "Publish a fake poll", smear: "Smear Ada Lind", judge: "Befriend an investigator",
-  stuff: "Stuff the ballot boxes", van: "Lose the ballot van"
+  stuff: "Stuff the ballot boxes", van: "Lose the ballot van",
+  bots: "Hire a troll farm", scandal: "Invent a scandal", frame: "Reframe the news",
+  scapegoat: "Blame {g}", accuse: "Accuse Lind of it", split: "Start a culture war",
+  merch: "Sell caps", dinner: "Dinner for rich people", law: "Sell a law", coin: "Launch GristCoin", charity: "Open a charity",
+  cake: "Bake Granny Pim a cake", trains: "Reroute the trains", blackout: "Turn off the cities", diplomas: "Buy everyone a degree", fines: "Fine the wrong people"
 };
 
 const COUNTRY = {
@@ -20,27 +24,86 @@ const COUNTRY = {
 };
 
 const HEADLINES = {
-  start: ["Grist announces he is running. Party asks him not to", "Bolo Grist enters race, wrong building", "Grist: 'I will do for {c} what I did for my boat'"],
-  rally: ["Grist speaks in {p} for two hours, mostly about ducks", "Grist kisses a baby in {p}. Baby files complaint", "Honest campaigning spotted in {p}. Experts baffled", "Crowd in {p} was waiting for a bus", "Grist promises {p} a beach. {p} is a hill"],
-  buy: ["Every voter in {p} suddenly owns a new toaster", "{p} residents report 'very lucky week' at bingo", "Envelope shortage hits {p}", "{p} man finds money in his own letterbox, again", "Economists cannot explain {p}"],
-  scare: ["Large men offer free walks in {p}, away from the polls", "Lind voters in {p} told to 'stay in and enjoy the quiet'", "Polling station in {p} now shares a building with a bear", "Rumour in {p}: voting causes baldness", "Road to {p} polling station replaced by a pond"],
-  redraw: ["New border in {p} looks like 'a sort of angry crab'", "Half a street in {p} wakes up in {q}", "Mapmaker sneezes, {p} gains four villages", "{p} couple now sleeps in two districts"],
-  hush: ["Small fire in {p} destroys one filing cabinet", "Witness in {p} wins a very long holiday", "Shredder sales up in {p}", "Nobody in {p} remembers anything, says everybody in {p}"],
-  tv: ["Channel 5 replaces the news with 'Good Morning, Grist'", "Weather forecast now blames Lind for rain", "Popular soap opera kills off character who looked like Lind"],
-  poll: ["Poll by Grist's cousin finds Grist popular", "New survey asks: 'Grist, or are you wrong?'", "Pollster admits calling one house four hundred times", "Polling firm shares address with fish shop"],
-  smear: ["Lind accused of returning library books LATE", "Anonymous leaflet claims Lind is 'three owls'", "Lind denies hating puppies, which sounds suspicious"],
-  judge: ["Chief investigator buys surprisingly nice yacht", "Investigator and Grist 'just old friends' since Tuesday"],
-  stuff: ["{p} runs out of voters, keeps voting", "Late ballots arrive in {p}, still warm", "Entire cemetery in {p} turns out for Grist"],
-  van: ["Ballot van from {p} takes scenic route into lake", "Van full of {p} votes last seen boarding a ferry"],
+  start: ["'I'm not a politician,' says man asking to be a politician", "Voters demand change, plan to vote the same way as last time", "Country that can't agree on pizza asked to choose a leader", "Rich man enters race to stand up to the rich"],
+  rally: ["Grist defends free speech in {p}, takes no questions", "Grist promises {p} the past, but with better phones", "Grist kisses baby in {p}, votes to close baby's school", "'I'm just like you,' Grist tells {p}, and leaves by helicopter", "Crowd in {p} chants for freedom until told to stop", "Grist speaks in {p} for two hours, mostly about ducks"],
+  buy: ["Grist condemns handouts, hands out toasters in {p}", "{p} voters say toasters won't influence them, hold toasters tighter", "'It's not a bribe, it's a thank you in advance,' {p} told", "{p} man finds money in his own letterbox, again", "Economists cannot explain {p}"],
+  scare: ["'Everyone should vote,' says Grist. {p} asked not to", "{p} voters now need ID, two witnesses and a good reason", "{p} polling station moved for your convenience, to the sea", "Large men in {p} deny being large", "Polling station in {p} now shares a building with a bear"],
+  redraw: ["{p} redrawn for historical reasons that began on Tuesday", "New {p} border follows the garden of one very loyal man", "New border in {p} looks like 'a sort of angry crab'", "Half a street in {p} wakes up in {q}"],
+  hush: ["Grist promises transparency. {p} town hall removes its windows", "Witness in {p} wins a very long holiday", "Nobody in {p} remembers anything, says everybody in {p}", "Shredder sales up in {p}"],
+  tv: ["New station promises both sides: Grist, and people who like Grist", "Channel 5 fires fact-checker for checking a fact", "Channel 5 replaces the news with 'Good Morning, Grist'", "'We only ask questions,' says channel that never waits for the answer"],
+  poll: ["9 in 10 people agree with whoever holds the clipboard", "Grist trails in every poll, leads in the one he drew", "New survey asks: 'Grist, or are you wrong?'", "Pollster admits calling one house four hundred times"],
+  smear: ["Lind changed her mind after learning something. Voters furious", "Lind accused of returning library books LATE", "Anonymous leaflet claims Lind is 'three owls'", "Lind has a plan. 'What is she hiding?' asks man without one"],
+  judge: ["Judge says his friendship with Grist won't affect the verdict, which is already printed", "Chief investigator buys surprisingly nice yacht"],
+  stuff: ["Dead voters in {p} turn out for Grist. 'They've nothing to lose,' says expert", "{p} runs out of voters, keeps voting", "Late ballots arrive in {p}, still warm"],
+  van: ["Ballot van from {p} takes scenic route into lake", "Every vote counts, except the ones in the {p} van"],
+  bots: ["Ordinary mum of three posts 900 times a day, in four languages", "'I'm a real local,' says account called RealLocal84712", "Trending: Grist. Also trending: Grist. Also: Grist"],
+  scandal: ["Lind ate soup with a fork. Nation in shock", "Channel 5 gives nine hours to Lind's shoes, four seconds to the flood", "Lind refuses to deny thing we just made up"],
+  frame: ["Report on Grist's money replaced by dog on skateboard", "Grist didn't lie, says Channel 5. He 'offered another option'", "Was it theft? Two people shout about it, and now nobody knows"],
+  scapegoat: ["Grist blames {g} for rent, rain and his haircut", "{G} are taking our jobs, says man who has never had one", "Worried voters told to fear {g}. There are eleven of them", "'I have nothing against {g},' says man, for forty minutes"],
+  accuse: { witnesses: "Grist, holding eleven toasters, accuses Lind of buying votes", videos: "'Scaring voters is wrong,' says Grist, through a very large man", map: "Grist outraged that somebody moved the border he moved", papers: "'She's owned by the rich,' says rich man who owns a TV station" },
+  split: ["Is soup a drink? Country splits, rent goes up unnoticed", "Families torn apart over which way up a sandwich goes", "Both sides agree: the other side should be more open-minded"],
+  merch: ["'Proudly made here' caps made somewhere else", "Grist sells freedom flags. No returns", "Man buys cap to show nobody tells him what to do"],
+  dinner: ["Grist dines with nine owners of everything, to discuss the little guy", "Tickets to hear about poverty sell out at 5k each"],
+  law: ["New law written by the company it was meant to stop", "It isn't bribery, it's lobbying. There's a form", "Rain now belongs to a company. Please pay before getting wet"],
+  coin: ["GristCoin up 900%. Founder says it's about freedom", "GristCoin backed by something called 'vibes'"],
+  charity: ["Children's charity has no children, lovely pool", "Grist gives generously to charity called Grist"],
+  cake: ["Vote counter receives cake, finds it 'very persuasive'"], trains: ["City train to polling station now goes to the beach. Driver: 'It's nice there'"],
+  blackout: ["Cities go dark during Lind's speech. Power company blames 'the dark'"], diplomas: ["Four thousand new doctors in one afternoon. None available for your knee"],
+  fines: ["Freedom day: officers fine 2,000 for not being free enough"],
+  crash: ["GristCoin now worth one button. Buyers blame each other", "GristCoin crashes. Founder unavailable, on boat"],
+  riot: ["{p} riots. Channel 5 films one broken window for nine hours", "Police bring tank to {p} to help people relax", "Peaceful protest in {p} so peaceful nobody covers it, until a bin falls over"],
   caught: ["Reporter was standing right there in {p}", "'I can see you,' reporter tells Grist team in {p}", "Our reporter in {p} offered a toaster by mistake"],
-  story: ["What is going on in {p}?", "{p} locals told not to talk, talk", "Quill finds the envelopes in {p}", "Our reporter opened a cupboard in {p}. Oh dear"],
-  visit: ["Lind visits {p} and {q}, fixes a bus", "Lind listens to people in {p} and {q}. They like it", "Lind explains her plan in {p} and {q}. It has page numbers", "Lind remembers everyone's name in {p}, then does it again in {q}"],
-  home: ["Lind stays in to prove she is not three owls", "Lind cancels visits, returns library book on camera"],
-  quiet: ["Village with one voter and a goose reports record turnout", "Grist campaign has 'quiet week'. Nobody believes it", "Local duck wins award", "Correction: Mr Grist did not invent soup", "Weather: some", "Crossword: seven letters, 'not honest'. Five attempts so far"],
-  night: ["The polls have closed. The counting begins"],
-  win: ["{p} goes to Grist", "{p} chooses Grist, on purpose or otherwise", "Grist takes {p}"],
-  lose: ["{p} goes to Lind", "{p} picks Lind", "Lind takes {p}"]
+  story: ["What is going on in {p}?", "{p} locals told not to talk, talk", "Our reporter opened a cupboard in {p}. Oh dear"],
+  money: ["Our reporter was sent a bank statement. It has a lot of zeros", "Somebody paid for all this, and kept the receipt", "Lantern follows the money. The money starts walking faster"],
+  front: ["WHO PAID FOR ALL THIS?", "WE COUNTED THE TOASTERS", "HE SAID HE DIDN'T. HERE HE IS DOING IT", "THREE PAGES OF THINGS THAT ARE NOT ALLOWED"],
+  visit: ["Lind explains her plan in {p} and {q}. Voters ask for a shorter one with a villain", "Lind answers a question in {p}. Experts call it risky", "Lind tells the truth in {p} and {q}, apologises", "Lind visits {p} and {q}, fixes a bus. 'Boring,' says Channel 5", "Lind remembers everyone's name in {p}, then does it again in {q}"],
+  home: ["Lind stays in to prove she is not three owls", "Lind loses week to argument about soup"],
+  quiet: ["Man who hates politics posts about it for nine hours", "Parliament votes to raise its own pay, calls it 'listening'", "Freedom of speech rally removes man who spoke", "Local man against free healthcare raises money for his leg", "Experts warn of danger. Country asks for different experts", "Company shows it cares by changing its logo. Pay stays the same", "Thoughts and prayers run out. New delivery on Thursday", "Poor neighbourhood gets statue of rich man", "Study: people who say 'do your own research' didn't", "Democracy is when everyone gets a say, explains man with the microphone", "Village with one voter and a goose reports record turnout", "Local duck wins award", "Weather: some", "Channel 5 asks why people are so angry, after the break and the shouting", "Country with 400 flags on one street wonders where its money went", "Senator against the internet deletes his search history", "Man says he was silenced, on his third TV show this week"],
+  night: ["The polls have closed. The counting begins, and so does the arguing"],
+  win: ["{p} goes to Grist", "{p} chooses Grist, on purpose or otherwise", "Grist takes {p}, and three spoons"],
+  lose: ["{p} goes to Lind", "{p} picks Lind", "Lind takes {p}. Grist calls {p} 'not real'"]
 };
+
+// people who don't exist, so they're easy to blame. The joke is never on them
+const GROUP = {
+  brovenia: { name: "the Hummers", about: "people who hum", say: "Good morning! There are eleven of us. We hum. That's the whole thing." },
+  pellaria: { name: "the Backwalkers", about: "people who walk backwards on Sundays", say: "We only want to see where we've been. It's quite peaceful." },
+  voltania: { name: "the Umbrella People", about: "people who carry umbrellas in the sun", say: "It might rain. It has rained before. That's all we believe." },
+  scholia: { name: "the Diagonals", about: "people who cut sandwiches diagonally", say: "We've lived here for nine hundred years. We brought the sandwiches." },
+  obligia: { name: "the Tuesday People", about: "people who celebrate Tuesday", say: "You're all invited. There's cake. It's every Tuesday." }
+};
+
+// everybody knows somebody. One in each country
+const LOCAL = {
+  brovenia: { name: "Granny Pim", job: "94, counts every vote by hand", hi: "I've counted every vote since 1961, dear. Never bribed. Nobody ever brought cake.", text: "Stuffed ballot boxes leave far less trace", won: "Seven districts, dear. I counted twice. The second time I'd had cake.", lost: "I'm old, dear, not blind.", ask: "I brought cake. No reason.", yes: "Oh, you shouldn't have, dear. My eyes get so tired after cake.", bye: "Leave the cake" },
+  pellaria: { name: "Otto Brakes", job: "Head of Trains", hi: "My trains are always on time. It's the stations that are late.", text: "Lind's two best cities can't get to the polls", won: "Congratulations! All trains now stop at your house.", lost: "The train to power was replaced by a bus.", ask: "Could the city train go somewhere nicer on Sunday?", yes: "The beach is nice. Nobody votes at the beach.", bye: "All aboard" },
+  voltania: { name: "Magda Volt", job: "Owns all the electricity", hi: "I don't do politics. I do on and off.", text: "Lind's speech goes dark, and the cities blame her", won: "I'll leave a light on for you. One.", lost: "It got dark for you in the end. Funny.", ask: "What happens if somebody trips over the big plug?", yes: "Darkness. And people always blame whoever is talking.", bye: "Lights out" },
+  scholia: { name: "Professor Quibble", job: "Dean of the Very Real University", hi: "Education can't be bought. It's 10k.", text: "More of the graduates are suddenly yours", won: "You are now a Doctor of Winning. Please don't touch anyone.", lost: "You failed. That will be another 10k.", ask: "I need four thousand graduates by Friday.", yes: "Friday! That's nearly a whole week of studying.", bye: "Congratulations, everyone" },
+  obligia: { name: "Officer Must", job: "Makes sure you're free", hi: "Voting is your right. If you don't use your right, I fine you.", text: "People are fined for not enjoying freedom enough", won: "Celebrating is compulsory. I'm watching the smiles.", lost: "You are free to go. That's an order.", ask: "Some people aren't enjoying their freedom enough.", yes: "I'll fine them until they do.", bye: "Freedom for all" }
+};
+
+// the United Nations, on the case
+const UN = ["The UN is watching.", "The UN is still watching.", "The UN has leaned forward slightly.", "The UN is concerned.", "The UN is deeply concerned. That's worse than concerned.", "The UN has strengthened its wording.", "The UN sent a man. He is also watching.", "The UN voted on whether to do something. One country said no, so everyone went to lunch.", "The UN has written a report about its report.", "The UN would like you to know that it saw that."];
+
+// how the country is feeling, from polite to on fire
+const FEELING = [[0, "People still say good morning"], [15, "People are grumpy online"], [30, "Cousins have stopped speaking"], [45, "Somebody threw a chair"], [60, "Everybody threw a chair"], [80, "Parts of it are on fire"]];
+
+// Murkovia only wants to help
+const ORDERS = [
+  ["We'd like our cousin to be your Minister of Bridges. He's afraid of bridges.", "Minister of Bridges: a man who's afraid of bridges"],
+  ["Please pass a law that says Murkovian cheese is a vegetable. For the children.", "Murkovian cheese is a vegetable"],
+  ["Your phone lines need waiting music. Our anthem is eleven minutes long.", "All phone calls start with eleven minutes of the Murkovian anthem"],
+  ["We'd like one professor who says that maps are only opinions.", "Maps are only opinions"],
+  ["Our ducks feel left out. Please let them vote.", "Murkovian ducks can vote"]
+];
+const OFFICES = [
+  ["This is Igor. Igor will be your Minister of Money. Igor keeps the money at his house.", "The country's money lives at Igor's house"],
+  ["You need a chief judge. Ours has never read a law, so he's completely neutral.", "The chief judge has never read a law"],
+  ["Your army could use a rest. We'll look after the keys.", "Murkovia looks after the keys to the army"],
+  ["We'd like to own the news. Only the parts with words.", "Murkovia owns the news, but only the words"],
+  ["You'll need a second president, in case the first one has an idea.", "There's a second president, in case Grist has an idea"]
+];
+const SOLDLAWS = ["Toasters are legally people", "Rain belongs to a company", "Looking at a bank in a sad way is a crime"];
 
 const DILEMMA = {
   cow: ["Grist insults a cow", "On live radio, Grist called a prize cow 'furniture'. Farmers are furious.", "Buy the cow a present", "Refuse to apologise to a cow"],
@@ -54,11 +117,28 @@ const DILEMMA = {
   singer: ["Glitter Dave drops by", "Pop star Glitter Dave will endorse anybody for the right price.", "Pay Glitter Dave", "Show him out"],
   teenager: ["A teenager with a laptop", "He says he can make the polling websites 'say whatever'. He is fourteen.", "Give him pocket money", "Tell his mother"],
   wedding: ["Grist's brother is getting married", "It's this week, and Grist is best man. He has prepared a speech.", "Let him go", "Make him miss it"],
-  lost: ["Volunteers turn up", "Forty people came to help. They think this is the Lind campaign.", "Put them to work before they notice", "Charge them for parking"]
+  lost: ["Volunteers turn up", "Forty people came to help. They think this is the Lind campaign.", "Put them to work before they notice", "Charge them for parking"],
+  un: ["The UN has arrived", "One observer, one folding chair, one pair of binoculars.", "Wave at him", "Rig something while he watches"],
+  pac: ["A committee of friends", "Toasters for Freedom can take money from anybody, as long as nobody asks who.", "Set it up", "Say money has no place in politics"],
+  podcast: ["Three hours with Chad Mumble", "Millions of listeners, no questions, one lamp.", "Send Grist", "Tell him the internet is closed"],
+  golf: ["Grist wants to play golf", "The course belongs to Grist, so the country pays Grist for Grist to play.", "Let him play and send the bill", "Make him work"],
+  minority: ["{G} would like a word", "All eleven of them came, with a dog.", "Say sorry", "Say the dog is their leader"],
+  offer: ["A friend from abroad", "Murkovia is a small, cold country with a lot of money and no hobbies.", "Take the money", "Say our elections are not for sale"],
+  tape: ["There is a video", "A hotel, a party, a lot of white powder, and two people who are not Mrs Grist.", "Do what they say, for nothing", "Say it's a film, and Grist is acting"],
+  order: ["Murkovia has a small request", "They call it friendship.", "Of course, friends", "Say no"],
+  office: ["Murkovia has one more request", "It's not a request.", "Of course, friends", "Say no"],
+  nell: ["Nell has questions", "She has two pages already, and a pen.", "No comment", "Give her a story about somebody else"],
+  riot: ["There's a riot in {p}", "Everybody agrees that somebody should do something, and that it's the others.", "Blame Lind", "Blame {g}", "Ask everyone to calm down"]
 };
 
 // Grist never makes these deals himself. Adder does: what they say, what you say, how to haggle, and how it can end
 const MEETING = {
+  pac: ["Money is speech, my friend. I'd like to speak very loudly.", "I've never heard you so clearly.", "", ""],
+  offer: ["We love democracy. We'd like to buy one.", "We're only renting it out this month.", "Say another country pays more", "They paid extra. Now they'll want extra."],
+  tape: ["Such a good party. Such good cameras.", "He told me he was at a museum.", "Steal the tape back", "The tape is in the toaster now. For four minutes."],
+  order: ["", "Friends do each other favours. You never do me any.", "", ""],
+  office: ["", "You already picked him, didn't you?", "", ""],
+  nell: ["Two pages, Adder. Want to help me with the third?", "I'm only here about the toaster.", "Lie to her face", "She crossed out both pages. She even said sorry."],
   donor: ["You never saw me, and you never saw this bag.", "What bag? I see a very generous cloud.", "Ask what's in the other bag", "There was a second bag. There's always a second bag."],
   aide: ["My book is finished. It has dates in it.", "I love a book with dates. How many copies are there?", "Offer her a happier ending", "Half price, and I'm only in the footnotes now."],
   boat: ["Lovely boat, Adder. Shame I only edit a newspaper.", "Shame your best reporter never gets a holiday.", "Offer him a smaller boat", "He took the small one. He thinks it's a big one."],
@@ -68,6 +148,11 @@ const MEETING = {
 };
 // Grist in public. He waves, you decide
 const PUBLIC = {
+  un: ["win", "He's got binoculars, Adder! What does he do? Oh. That's it? That's all he does?"],
+  podcast: ["win", "He says he's open to all ideas, Adder. Then he told me both of them."],
+  golf: ["win", "I work very hard, Adder. This is hole nine of hard work."],
+  minority: ["worry", "They're very polite, Adder. It's making this difficult."],
+  riot: ["worry", "They're burning things, Adder! Should I look sad, or strong? I practised strong."],
   cow: ["smug", "I only said what everybody was thinking, Adder. It's a very square cow."],
   debate: ["win", "She's got facts, Adder. A whole folder of them. Is that allowed?"],
   buses: ["worry", "They all want to get to work, Adder, and they're looking at me. Do I drive the bus?"],
@@ -98,6 +183,10 @@ const RUMOURS = [
   { id: "hard", hint: "Win on Hard", text: "They sent the good investigators once. They work for Adder now." },
   { id: "daily", hint: "Win a daily challenge", text: "Adder reads the paper every morning, to see what he did." },
   { id: "hunter", hint: "Solve five cases for Nell", text: "Somebody keeps sending Nell the names of other fixers. Beautiful handwriting." },
+  { id: "puppet", hint: "Win while working for Murkovia", text: "Adder works for a foreign power. The foreign power thinks he works for them." },
+  { id: "tape", hint: "Steal back the tape", text: "There was a video once. Now there's a very crunchy toaster." },
+  { id: "rich", hint: "Finish an election with 60k", text: "Adder ended an election with more money than the country." },
+  { id: "ruined", hint: "Burn down a whole country", text: "Adder once divided a country so well that there was nothing left to divide." },
   { id: "five", hint: "Win all five countries", text: "Five countries have the same president, and not one of them voted for him." },
   { id: "interview", hint: "Meet Nell, after winning all five countries", text: "One man says he met Adder. His description matches a duck." }
 ];
@@ -110,7 +199,7 @@ const INTERVIEW = [
   { ask: "What does he look like?", calendar: "Orange. Small beak. I mean nose. Small nose.", poster: "Tanned. A bit faded. Peeling at one corner.", boat: "Tall, thin, big white shirt. Leans when it's windy.", kettle: "Short, round, silver hair. Whistles when he's angry.", mug: "Yellow jacket. One ear. It sticks out.", plant: "Green around the edges. Somebody should give him some water." },
   { ask: "And where is he now?", calendar: "Gone south for the winter. They all do.", poster: "Lost Sock. It's half price until March.", boat: "Out at sea, Miss Quill. You'll never catch him.", kettle: "Cooling down somewhere.", mug: "In a cupboard, I expect.", plant: "Near a window. He'd want the light." }
 ];
-const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", walked: "Cheap! People are going to hear about this, Adder.", calm: "I'm counting on it. Nobody ever believes the people who talk." };
+const AFTER = { yes: "Pleasure. This meeting never happened.", no: "Then we never met. I'm very good at that.", lied: "That was a very bad lie, Adder. I wrote it down.", refused: "Then we wait for him to go to a party.", stolen: "You are very bad at stealing. Now you are ours, and it's free.", free: "What a shame. We had such plans for you.", walked: "Cheap! People are going to hear about this, Adder.", calm: "I'm counting on it. Nobody ever believes the people who talk." };
 
 const FINDING = {
   polls: ["Results that beat the polls", "Grist did far better than any poll said he would.", "Pollsters are always wrong"],
@@ -120,6 +209,7 @@ const FINDING = {
   boxes: ["Trouble with the ballots", "Several were filled in with the same purple crayon.", "It is a popular crayon"],
   papers: ["The paperwork", "Who owns Channel 5, and who paid for all this.", "Grist cannot read, so he cannot sign"],
   map: ["The new map", "One district can only be reached by boat.", "Maps are art"],
+  abroad: ["Friends from abroad", "The campaign's biggest fan lives in Murkovia, and has the receipts.", "Grist can't find Murkovia on a map"],
   stories: ["The Lantern's front pages", "Nell Quill brought a folder. It has tabs.", "Nobody reads the Lantern"]
 };
 
@@ -128,6 +218,7 @@ const BLOCKED = {
   judges: "One friend is enough", early: "Too soon. Try from week 4", late: "Too close to the election to move borders", redraws: "The map can't take any more",
   neighbours: "All its neighbours like Grist more", buys: "Everyone here has enough toasters", scares: "They are already hiding", clean: "Nothing to clean up here",
   nell: "Not while Nell is here", hushed: "Once a week", stuffs: "You are out of spare ballots", vans: "You are out of vans", moves: "No moves left this week",
+  used: "You've done that enough", station: "You need a TV station first", nothing: "Nell has nothing on you yet", innocent: "You'd have to do something bad first",
   money: "Not enough money", counted: "Already counted", phase: "Read the Lantern first"
 };
 
@@ -165,7 +256,11 @@ const TALK = {
   won: ["nell", "Congratulations, Adder. I'll be reading every single receipt."],
   perfect: ["nell", "I can't prove a thing, Adder. Not one thing. I'll be watching you."],
   thrown: ["nell", "Front page tomorrow, Adder. I've kept you a copy."],
-  lost: ["grist", "We lost, Adder? But I voted twice!"]
+  lost: ["grist", "We lost, Adder? But I voted twice!"],
+  angry: ["grist", "Everybody's shouting, Adder. I told them it's the other people's fault. All the other people."],
+  puppet: ["envoy", "We are so proud of you both. Mostly of ourselves."],
+  notes: ["nell", "One more page and you're on the front, Adder. Smile."],
+  ruined: ["grist", "I won, Adder! I'm president of the ashes!"]
 };
 
-const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator" };
+const ACCUSE = { buy: "Bought votes", scare: "Scared off voters", redraw: "Moved the border to win it", stuff: "Stuffed the boxes", van: "Lost the ballot van", tv: "Bought a TV station", poll: "Faked the polls", smear: "Smeared Lind", judge: "Bribed an investigator", bots: "Ran a troll farm", scandal: "Invented a scandal", coin: "Ran the GristCoin scam", charity: "Ran a fake charity", abroad: "Worked for Murkovia" };

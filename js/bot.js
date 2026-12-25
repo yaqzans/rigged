@@ -18,10 +18,13 @@ function outlook(s) {
   let risk = 0;
   if (left > 1) { const pull = s.places.map(p => (p.id === s.nell ? 0 : 1 + trail(p) / 3)), all = sum(pull, x => x); risk = sum(s.places, p => pull[p.id] / all * storyrisk(p)) * (left - 1) * RULES.story; }
   // Lind keeps campaigning unless she is kept at home
-  const rest = 1 - 0.02 * Math.max(0, left - s.quiet);
+  // nobody wins a country that has burned down
+  const burning = s.v > 1 ? Math.max(0.05, 1 - Math.max(0, s.anger + 6 * Math.max(0, left - 2) * (s.anger > 45) - 62) / 50) : 1;
+  if (s.v > 1 && left > 1) risk = sum(s.places, p => Math.min(1, trail(p) / 40)) * (left - 1) * 0.9 + (1 - 0.5 ** s.dirty) * 4 + (s.puppet ? 5 : 0);
+  const rest = burning * (1 - 0.02 * Math.max(0, left - s.quiet));
   return (win + 0.0005) * phi((s.limit - 2 - risk - doubt(s).total) / 11) * rest;
 }
-const copy = s => ({ ...s, places: s.places.map(p => ({ ...p })), log: [], counted: s.counted.slice(), owed: s.owed.slice(), borders: [], trend: [] });
+const copy = s => ({ ...s, places: s.places.map(p => ({ ...p })), log: [], counted: s.counted.slice(), owed: s.owed.slice(), used: { ...s.used }, borders: [], trend: [] });
 const spots = (s, t) => (TRICKS[t].where === "country" ? [0] : s.places.map(p => p.id));
 
 // tries every move it is allowed and keeps the one that looks best
@@ -35,17 +38,25 @@ function clever(set, slip = 0, taste = {}) {
   };
 }
 
+// the best answer to a dilemma. It never gambles
+function wisest(s) {
+  let best = 1, top = -1;
+  for (const k of [0, 1, 2]) {
+    if (k === 2 && !answers(s.dilemma)[2] || !affordable(s, k)) continue;
+    const c = copy(s), m = c.money; answer(c, k);
+    const v = outlook(c) * (1 + 0.004 * (c.money - m) + 0.05 * (c.moves - s.moves));
+    if (v > top) { top = v; best = k; }
+  }
+  return best;
+}
+
 // plays a whole election. bot picks the moves, set is what it may use, slips makes it careless
-function playout(country, level, seed, slips = 0, bot = clever(COUNTRIES[country].tricks, slips), set = COUNTRIES[country].tricks) {
+function playout(country, level, seed, slips = 0, bot = null, set = null) {
   const s = newgame(country, level, seed), R = dice(seed + 99);
+  set ??= tricksof(s); bot ??= clever(set, slips);
   while (s.phase === "campaign") {
     if (s.dilemma) {
-      const v = [0, 1].map(k => {
-        if (!affordable(s, k)) return -1;
-        const c = copy(s), m = c.money; answer(c, k);
-        return outlook(c) * (1 + 0.004 * (c.money - m) + 0.05 * (c.moves - s.moves));
-      });
-      answer(s, v[1] > v[0] ? 1 : 0);
+      answer(s, wisest(s));
     }
     let m, k = 0;
     while (k++ < 9 && (m = bot(s, R))) act(s, ...m);

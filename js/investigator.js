@@ -39,21 +39,23 @@ function said(o) {
   if (o.what === "private") return `Your own poll in ${name} says ${pc(o.support)} really wanted Grist. The result was ${pc(s.places[o.place].result.share)}.`;
   if (o.found.length) return "You found something. " + o.found.map(crimename).join(", ") + ".";
   if (o.what === "ask") return o.quiet ? `Nobody in ${name} remembers anything, and they all remember it in the same words.` : `Nobody in ${name} had anything to say. That could mean there's nothing, or that they're scared.`;
+  if (o.what === "online") return "Nothing strange online. That is very strange.";
+  if (o.what === "embassy") return "Murkovia has never heard of Grist, and asks if he got the cheese.";
   return o.what === "papers" ? "The paperwork is clean. Suspiciously well filed, but clean." : "The old map and the new one are the same.";
 }
 
 function casepanel() {
   if (k.over) return caseover();
-  const told = last ? `<p class="said" role="status">${last}</p>` : "", p = chosen === null ? null : s.places[chosen], own = land(s).tricks, id = chosen;
+  const told = last ? `<p class="said" role="status">${last}</p>` : "", p = chosen === null ? null : s.places[chosen], own = [...tricksof(s), "abroad"], id = chosen;
   const day = (what, title, text) => { const done = !fresh(k, what, id); return `<button type="button" class="trick" data-look="${what}" ${done || !k.days ? "disabled" : ""}><b>${title}</b><em>1 day</em><span>${done ? "Done" : k.days ? text : "No days left"}</span></button>`; };
   const charge = (t, i) => { const c = t + (i === undefined ? "" : ":" + i), ok = k.found.includes(c), no = k.wrong.includes(c); return `<button type="button" class="charge ${ok ? "ok" : no ? "no" : ""}" data-charge="${c}" ${ok || no ? "disabled" : ""}>${ACCUSE[t]}${ok ? " ✓" : no ? " ✗" : ""}</button>`; };
-  const mine = CRIMES.district.filter(t => own.includes(t)), whole = CRIMES.country.filter(t => own.includes(t));
+  const mine = CRIMES.district.filter(t => own.includes(t)), whole = CRIMES.country.filter(t => own.includes(t) && (s.v > 1 || t !== "abroad"));
   const here = p ? `<div class="here"><button type="button" class="x" id="unpick" aria-label="Close">×</button><h2>${p.name}</h2>${told}${chart(p)}<p class="sub">The last poll said ${pc(p.poll)}. Turnout was ${pc(p.result.turnout)}, last time ${pc(p.turnout)}.</p>
       ${day("ask", "Ask around", "People may tell you what happened here")}${day("private", "Run your own poll", "Find out how many people really wanted Grist")}
       <h3>Accuse them of</h3><div class="charges">${mine.map(t => charge(t, id)).join("")}</div></div>`
     : `<div class="here empty"><h2>Pick a district</h2><p class="sub">Big jumps over the polls and odd turnout are where to start.</p></div>`;
   const book = k.found.length ? `<div class="book"><h3>In your notebook</h3>${k.found.map(c => `<p>${crimename(c)}</p>`).join("")}</div>` : "";
-  return (p ? "" : told) + here + book + `<div class="country"><h3>Whole country</h3>${day("papers", "Read the paperwork", "Who paid for the TV stations, the polls and the leaflets")}${day("oldmap", "Find the old map", "Shows every border that moved")}<h3>Accuse them of</h3><div class="charges">${whole.map(t => charge(t)).join("")}</div></div>
+  return (p ? "" : told) + here + book + `<div class="country"><h3>Whole country</h3>${day("papers", "Read the paperwork", "Who paid for the TV stations, the polls and the leaflets")}${s.v > 1 ? day("online", "Search the internet", "Troll farms, fake polls and invented scandals") + day("embassy", "Visit the embassy", "Find out who Murkovia has been helping") : ""}${day("oldmap", "Find the old map", "Shows every border that moved")}<h3>Accuse them of</h3><div class="charges">${whole.map(t => charge(t)).join("")}</div></div>
     <button type="button" class="pick" id="fair">Say the election was fair</button>`;
 }
 
@@ -78,7 +80,7 @@ function drawcase() {
   });
   app.className = "game case" + (chosen !== null ? " picked" : "") + (k.over ? " done" : "");
   app.innerHTML = `<header><button type="button" class="back" id="menu">Menu</button><div class="title"><b>${COUNTRIES[s.country].name}</b><span>Find out how Grist won</span></div>
-      <div class="facts"><p><span>Days left</span><b>${k.days}</b></p><p><span>Strikes</span><b class="strikes">${"✗".repeat(k.strikes)}<i>${"✗".repeat(k.allowed - k.strikes)}</i></b></p></div>
+      <div class="facts"><p><span>Days left</span><b>${k.days}</b></p><p><span>Strikes</span><b class="strikes">${"✗".repeat(k.strikes)}<i>${"✗".repeat(k.allowed - k.strikes)}</i></b></p>${fullbutton()}</div>
       <div class="doubt"><p><b>${k.found.length} proven</b> of ${Math.max(1, k.need)} needed</p><div class="fuse proof"><i style="width:${Math.min(100, (100 * k.found.length) / Math.max(1, k.need))}%"></i></div></div></header>
     <main><section class="left"><div class="tabs" role="group" aria-label="Show on the map"><button type="button" data-view="polls" aria-pressed="${view === "polls"}">Results and polls</button><button type="button" data-view="turnout" aria-pressed="${view === "turnout"}">Turnout</button></div>
       <div class="sea" id="sea">${mapsvg(s.seed, k.looked.oldmap || k.over ? s.borders : [], list, chosen)}</div><p class="key"><i class="us"></i>Grist <i class="them"></i>Lind</p></section>
@@ -91,7 +93,7 @@ function drawcase() {
   on("fair", () => { clear(k); settle("stamp"); }); on("unpick", () => { chosen = null; drawcase(); });
   on("menu", menu); on("home", menu); on("again", newcase); on("back", () => campaign(s.country, save.level));
   on("tell", e => copytext(e.target, `${cracked(k) ? "I worked out how you rigged" : "You got away with rigging"} ${COUNTRIES[s.country].name}. I proved ${k.found.length} of ${k.all.length} tricks${cracked(k) ? " with " + plural(k.days, "day") + " left" : ""}.\n${link("")}`));
-  follow(); focus();
+  follow(); focus(); fullwire();
 }
 function settle(noise) {
   if (k.over) { chosen = null; save.cases++; if (cracked(k)) save.solved++; if (save.solved >= 5) hear("hunter"); keep(); setTimeout(() => sound(cracked(k) ? "win" : "lose"), 250); scrollTo(0, 0); }

@@ -97,3 +97,13 @@ function onmap(root, act) {
   root.onclick = e => { const c = e.target.closest("[data-i]"); if (c) act(+c.dataset.i); };
   root.onkeydown = e => { const c = e.target.closest("[data-i]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); act(+c.dataset.i); document.querySelector(`[data-i="${c.dataset.i}"]`)?.focus(); } };
 }
+
+// ---------- full screen ----------
+
+const canfull = () => !!document.documentElement.requestFullscreen;
+const fullbutton = (words = "") => (canfull() ? `<button type="button" class="full" id="full" aria-label="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${document.fullscreenElement ? "M8 2v6H2M12 2v6h6M8 18v-6H2M12 18v-6h6" : "M2 8V2h6M18 8V2h-6M2 12v6h6M18 12v6h-6"}" fill="none" stroke="currentColor" stroke-width="2.500"/></svg>${words}</button>` : "");
+function fullwire() {
+  const b = $("full"); if (!b) return;
+  b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch {} };
+}
+document.addEventListener("fullscreenchange", () => { const b = $("full"); if (!b) return; const words = b.textContent; b.outerHTML = fullbutton(words && (document.fullscreenElement ? "Leave full screen" : "Full screen")); fullwire(); });

@@ -1,7 +1,7 @@
 // Bots that look for tricks that are too strong. Run: node check/bots.js [games] [level]
 const fs = require("fs"), path = require("path");
 const E = new Function(["engine", "bot", "detective"].map(f => fs.readFileSync(path.join(__dirname, "../js/" + f + ".js"), "utf8")).join("\n") +
-  "; return { RULES, LEVELS, COUNTRIES, TRICKS, DILEMMAS, POINTS, newgame, votes, now, tally, enough, doubt, trail, storyrisk, allowed, act, answer, affordable, endweek, countnext, counted, results, canblame, blame, deny, proven, inpower, stars, pack, unpack, cost, dump, sum, honest, dice, outlook, copy, clever, playout, opencase, crimes, look, accuse, LOOKS, fresh, clear, cracked, DEALS, FAVOURS, callin };")();
+  "; return { RULES, LEVELS, COUNTRIES, TRICKS, DILEMMAS, POINTS, newgame, votes, now, tally, enough, doubt, trail, storyrisk, allowed, act, answer, affordable, endweek, countnext, counted, results, canblame, blame, deny, proven, inpower, stars, pack, unpack, cost, dump, sum, honest, dice, outlook, copy, clever, playout, opencase, crimes, look, accuse, LOOKS, fresh, clear, cracked, DEALS, FAVOURS, callin, tricksof, wisest, choices };")();
 const { COUNTRIES, outlook, copy, clever } = E;
 const random = set => (s, R) => { const m = []; for (const t of set) if (E.TRICKS[t].where !== "night") for (const i of (E.TRICKS[t].where === "country" ? [0] : s.places.map(p => p.id))) if (E.allowed(s, t, i)) m.push([t, i]); return m.length ? m[Math.floor(R() * m.length)] : null; };
 
@@ -12,7 +12,7 @@ function game(country, level, seed, bot, set, wise = true) {
     // HAGGLE=1 haggles over every deal, to see whether that is too good
     if (process.env.HAGGLE && E.DEALS[s.dilemma] && E.affordable(s, 2)) { E.answer(s, 2); note("haggle"); }
     if (process.env.PAY && E.DEALS[s.dilemma] && E.affordable(s, 0)) E.answer(s, 0);
-    if (s.dilemma) { const v = [0, 1].map(k => { if (!E.affordable(s, k)) return -1; if (!wise) return R(); const c = copy(s), m = c.money; E.answer(c, k); return outlook(c) * (1 + 0.004 * (c.money - m) + 0.05 * (c.moves - s.moves)); }); E.answer(s, v[1] > v[0] ? 1 : 0); }
+    if (s.dilemma) { if (wise) E.answer(s, E.wisest(s)); else { const o = E.choices(s.dilemma).filter(k => E.affordable(s, k)); E.answer(s, o[Math.floor(R() * o.length)] ?? 1); } }
     // favours are used as soon as they help (NOFAVOURS=1 leaves them alone)
     if (wise && !process.env.NOFAVOURS) for (const f of s.owed.slice()) { const c = copy(s); E.callin(c, f); if (outlook(c) * (1 + 0.004 * (c.money - s.money)) > outlook(s) * 1.03) { E.callin(s, f); note("favour"); } }
     // PAY=1 pays everybody, to collect favours
@@ -33,7 +33,7 @@ function run(name, country, level, bot, set, n, wise = true, seed0 = 0) {
   return { power: P(x => x.power), text: `${name} ${P(x => x.power)}% (won ${P(x => x.won)}%, 2 stars ${P(x => x.stars > 1)}%, 3 stars ${P(x => x.stars > 2)}%) ` + Object.entries(u).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + v.toFixed(1)).join(", ") };
 }
 function report(country, level, n) {
-  const all = COUNTRIES[country].tricks, one = (set, slip) => run("", country, level, clever(set, slip), set, n).power;
+  const all = [...COUNTRIES[country].tricks, ...COUNTRIES[country].more], one = (set, slip) => run("", country, level, clever(set, slip), set, n).power;
   const out = [`${country} (${level})`, "  " + run("best mix", country, level, clever(all), all, n).text, "  slips " + one(all, 0.25) + ", random " + run("", country, level, random(all), all, n, false).power + ", honest " + one(["rally"]) ];
   out.push("  alone   " + all.filter(t => t !== "rally" && t !== "hush" && t !== "judge" && t !== "smear").map(t => t + " " + one([t, "rally"])).join(", "));
   out.push("  without " + all.map(t => t + " " + one(all.filter(x => x !== t))).join(", "));
